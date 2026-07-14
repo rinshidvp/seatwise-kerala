@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SeatWise Kerala — Zeroth Presentation</title>
+<style>
+  :root{
+    --bg:#0a0a0c;
+    --bg-2:#141417;
+    --line:rgba(245,245,247,.14);
+    --ink:#f5f5f7;
+    --ink-dim:rgba(245,245,247,.62);
+    --ink-faint:rgba(245,245,247,.38);
+    --paper:#f4f4f2;
+    --paper-2:#ffffff;
+    --paper-ink:#111113;
+    --paper-ink-dim:rgba(17,17,19,.64);
+    --accent:#eab63e;
+    --accent-ink:#7a5410;
+    --risk:#e2694f;
+    --risk-ink:#a83f28;
+    --positive:#5fb583;
+    --positive-ink:#2e6e47;
+    --sans:"Segoe UI",Arial,"Helvetica Neue",sans-serif;
+    --mono:Consolas,"SF Mono","Cascadia Code",Menlo,monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{font-size:clamp(16px, 1vw + 11px, 19px);}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 82% 10%, rgba(234,182,62,.08), transparent 40%),
+      linear-gradient(180deg, var(--bg), var(--bg-2));
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);}
+  *:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:4px;}
+
+  h1,h2,h3,h4{font-family:var(--sans); font-weight:800; margin:0; text-wrap:balance; letter-spacing:-.02em; color:var(--ink);}
+  .card h3, .card h4{color:var(--paper-ink);}
+  p{margin:0; line-height:1.5;}
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:1rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    font-weight:700;
+    color:var(--accent);
+    margin-bottom:1.2rem;
+  }
+
+  header.chrome{
+    position:fixed; top:0; left:0; right:0;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:1.1rem clamp(1.2rem,3vw,2.6rem);
+    z-index:20;
+    pointer-events:none;
+  }
+  .wordmark{
+    font-family:var(--sans); font-weight:800; font-size:1.05rem; letter-spacing:-.01em; color:var(--ink);
+    display:flex; align-items:center; gap:.55rem;
+  }
+  .wordmark .mark{display:grid; grid-template-columns:repeat(2,7px); grid-template-rows:repeat(2,7px); gap:3px; flex:none;}
+  .wordmark .mark span{border-radius:2px; background:var(--ink-faint);}
+  .wordmark .mark span:nth-child(1),.wordmark .mark span:nth-child(4){background:var(--accent);}
+  .wordmark b{color:var(--accent); font-weight:800;}
+  .counter{
+    font-family:var(--mono); font-size:.95rem; color:var(--ink-dim); font-weight:700;
+    font-variant-numeric:tabular-nums;
+    background:rgba(245,245,247,.06); border:1px solid var(--line);
+    padding:.35em .8em; border-radius:999px;
+    pointer-events:auto;
+  }
+
+  nav.rail{
+    position:fixed; left:clamp(.6rem,2vw,1.8rem); top:50%; transform:translateY(-50%);
+    z-index:20; display:flex; flex-direction:column; gap:.55rem;
+  }
+  nav.rail button{
+    all:unset; cursor:pointer; display:flex; align-items:center; gap:.6rem;
+    color:var(--ink-faint); font-family:var(--mono); font-size:.75rem;
+  }
+  nav.rail button .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:rgba(245,245,247,.22); border:1px solid rgba(245,245,247,.32);
+    transition:all .3s ease; flex:none;
+  }
+  nav.rail button .label{
+    opacity:0; transform:translateX(-6px);
+    transition:all .25s ease; white-space:nowrap;
+    background:rgba(245,245,247,.08); border:1px solid var(--line);
+    padding:.25em .6em; border-radius:6px;
+  }
+  nav.rail button:hover .label, nav.rail button:focus-visible .label{opacity:1; transform:translateX(0);}
+  nav.rail button.active .dot{background:var(--accent); box-shadow:0 0 0 4px rgba(234,182,62,.2); border-color:var(--accent);}
+  nav.rail button.active{color:var(--ink);}
+
+  #deck{
+    position:relative; z-index:1;
+    height:100vh; overflow-y:auto;
+    scroll-snap-type:y mandatory;
+    scroll-behavior:smooth;
+  }
+  .panel{
+    min-height:100vh; scroll-snap-align:start;
+    display:flex; align-items:center; justify-content:center;
+    padding:clamp(5rem,10vw,7rem) clamp(1.4rem,7vw,6rem) clamp(3rem,6vw,4rem);
+    position:relative;
+  }
+  .panel-inner{max-width:1160px; width:100%;}
+
+  .display-xl{font-size:clamp(2.5rem,5.4vw,4.7rem); line-height:1.02;}
+  .display-lg{font-size:clamp(2rem,3.9vw,3.15rem); line-height:1.06; margin-bottom:1.9rem; max-width:19ch;}
+  .lede{font-size:clamp(1.05rem,1.4vw,1.3rem); font-weight:400; color:var(--ink-dim); max-width:52ch; margin-top:1.2rem;}
+
+  /* flat corporate card — no rotation, no paper texture */
+  .card{
+    background:linear-gradient(170deg, var(--paper-2), var(--paper));
+    color:var(--paper-ink);
+    border-radius:12px;
+    border:1px solid rgba(17,17,19,.08);
+    box-shadow:0 14px 30px -20px rgba(0,0,0,.65);
+  }
+  .pad{padding:clamp(1.3rem,2.4vw,2rem);}
+
+  .icon{width:26px; height:26px; flex:none; stroke:var(--accent-ink); stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round;}
+  .icon.risk{stroke:var(--risk-ink);}
+  .icon.positive{stroke:var(--positive-ink);}
+  .ill{display:block; width:100%; height:auto;}
+
+  /* ===== Section 1 — Opening ===== */
+  .hero-row{display:grid; grid-template-columns:1.15fr .85fr; gap:2.6rem; align-items:center; margin-top:1.6rem;}
+  .hero-visual{padding:1.3rem;}
+  .hero-visual figcaption{font-family:var(--mono); font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; color:var(--paper-ink-dim); margin-top:.7rem; font-weight:700;}
+  .desks{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+  .desk{aspect-ratio:1; border-radius:6px; background:rgba(17,17,19,.06); position:relative;}
+  .desk::before{content:""; position:absolute; top:14%; left:50%; transform:translateX(-50%); width:36%; height:36%; border-radius:3px;}
+  .desk.d-y::before{background:var(--accent);}
+  .desk.d-m::before{background:var(--positive);}
+  .desk.d-c::before{background:var(--risk);}
+  .desk.d-d::before{background:#b9b9be;}
+
+  .hero-team{display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-top:2.6rem;}
+  .hero-team .card{padding:1.1rem 1.1rem 1.3rem;}
+  .role-chip{
+    width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:.85rem; font-weight:800; color:var(--paper-2); background:var(--paper-ink);
+    margin-bottom:.6rem;
+  }
+  .hero-team .role{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; text-transform:uppercase; font-weight:700; color:var(--accent-ink);}
+  .hero-team .name{margin-top:.35rem; font-size:1.1rem; font-weight:800;}
+  .hero-team .focus{margin-top:.5rem; font-size:.95rem; color:var(--paper-ink-dim); line-height:1.45;}
+  .meta-line{margin-top:1.6rem; font-family:var(--mono); font-size:.95rem; color:var(--ink-faint); letter-spacing:.02em;}
+
+  /* ===== Stat cards ===== */
+  .stat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:2rem;}
+  .stat-card{padding:1.5rem 1.4rem;}
+  .stat-num{font-family:var(--sans); font-weight:800; font-size:clamp(2.4rem,4.2vw,3.3rem); color:var(--accent-ink); font-variant-numeric:tabular-nums; display:block; line-height:1;}
+  .stat-card p{margin-top:.6rem; font-size:1.05rem; font-weight:600; color:var(--paper-ink-dim);}
+
+  .trio{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.2rem;}
+  .trio-item{padding:1.3rem 1.4rem; display:flex; flex-direction:column; gap:.7rem;}
+  .trio-item h3{font-size:1.05rem; font-weight:800;}
+  .trio-item p{font-size:1rem; font-weight:600; color:var(--paper-ink-dim);}
+
+  /* ===== Section 3 — survey ===== */
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; margin-top:1.6rem; align-items:stretch;}
+  .split h3{font-size:1.1rem; margin-bottom:1rem;}
+  .who-list{list-style:none; margin:0 0 1.2rem; padding:0; display:flex; flex-direction:column; gap:.7rem;}
+  .who-list li{display:flex; align-items:center; gap:.7rem; font-size:1.02rem; font-weight:700;}
+  .who-anchor{margin-top:auto; padding-top:.6rem; border-top:1px solid rgba(17,17,19,.1);}
+  .who-anchor .stat-num{font-size:2rem;}
+  .who-anchor p{font-size:.95rem; color:var(--paper-ink-dim); font-weight:600; margin-top:.2rem;}
+  .tag-placeholder{
+    font-family:var(--mono); font-size:.82rem; letter-spacing:.02em; text-transform:uppercase; font-weight:700;
+    background:rgba(226,105,79,.12); color:var(--risk-ink); border:1px solid rgba(226,105,79,.3);
+    padding:.3em .6em; border-radius:6px; display:inline-block; margin-top:.6rem;
+  }
+  .bar-chart{display:flex; flex-direction:column; gap:.9rem; margin-top:1rem;}
+  .bar-row{display:grid; grid-template-columns:1fr auto; gap:.3rem;}
+  .bar-label{font-size:.98rem; font-weight:600; color:var(--paper-ink-dim);}
+  .bar-val{font-family:var(--mono); font-size:.95rem; font-weight:700; color:var(--accent-ink); text-align:right; font-variant-numeric:tabular-nums;}
+  .bar-track{grid-column:1 / -1; height:10px; border-radius:999px; background:rgba(17,17,19,.08); overflow:hidden;}
+  .bar-fill{height:100%; border-radius:999px; background:var(--positive-ink);}
+
+  .question-strip{display:grid; grid-template-columns:repeat(6,1fr); gap:.8rem; margin-top:1.8rem;}
+  .qtoken{padding:1rem .9rem; text-align:center;}
+  .qtoken .n{
+    width:30px; height:30px; margin:0 auto .6rem; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:var(--accent); color:var(--paper-ink); font-family:var(--mono); font-weight:800; font-size:.85rem;
+  }
+  .qtoken p{font-size:.92rem; font-weight:700; line-height:1.3;}
+
+  /* ===== Section 4 — literature grid ===== */
+  .lit-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:.9rem; margin-top:1.8rem;}
+  .lit-card{padding:1.1rem 1.2rem; display:flex; align-items:center; gap:.8rem;}
+  .lit-card .n{
+    width:34px; height:34px; border-radius:8px; flex:none; display:flex; align-items:center; justify-content:center;
+    background:rgba(17,17,19,.06); font-family:var(--mono); font-weight:800; font-size:.9rem; color:var(--paper-ink-dim);
+  }
+  .lit-card .t{font-size:1rem; font-weight:800; line-height:1.2;}
+  .lit-card .y{font-family:var(--mono); font-size:.85rem; font-weight:700; color:var(--paper-ink-dim); margin-top:.2rem;}
+  .lit-card.hi{background:linear-gradient(170deg,#fff8e6,#fbecc4); border-color:rgba(122,84,16,.25);}
+  .lit-card.hi .n{background:var(--accent); color:var(--paper-ink);}
+  .callout{
+    margin:1.8rem 0 0; padding:1.5rem 1.7rem; border-left:4px solid var(--accent);
+    font-size:clamp(1.1rem,1.7vw,1.35rem); font-weight:700; line-height:1.4; color:var(--ink);
+  }
+  .callout em{color:var(--accent); font-style:normal;}
+  .refs{margin-top:1.3rem; font-size:.85rem; font-weight:600; color:var(--ink-faint); font-family:var(--mono); letter-spacing:.01em;}
+
+  /* ===== Section 5 — before/after ===== */
+  .ba-grid{display:flex; flex-direction:column; gap:.8rem; margin-top:1.6rem;}
+  .ba-pair{display:grid; grid-template-columns:150px 1fr 24px 1fr; gap:1rem; align-items:center; padding:1rem 1.3rem;}
+  .ba-pair h4{font-family:var(--mono); font-size:.85rem; text-transform:uppercase; letter-spacing:.03em; color:var(--paper-ink-dim); font-weight:800;}
+  .ba-pair .before{font-size:.98rem; font-weight:600; color:var(--paper-ink-dim); text-decoration:line-through; text-decoration-color:rgba(226,105,79,.6); text-decoration-thickness:1.5px;}
+  .ba-pair .arrow{font-size:1.1rem; color:var(--accent-ink); text-align:center;}
+  .ba-pair .after{font-size:1.02rem; font-weight:700;}
+
+  /* ===== Section 6 — architecture ===== */
+  .pipeline{display:flex; align-items:stretch; gap:.6rem; margin-top:1.8rem; flex-wrap:wrap;}
+  .pipe-step{flex:1; min-width:160px; padding:1.2rem 1.3rem;}
+  .pipe-step .n{font-family:var(--mono); color:var(--accent-ink); font-size:.9rem; font-weight:800;}
+  .pipe-step h4{font-size:1.05rem; margin-top:.4rem;}
+  .pipe-step small{display:block; margin-top:.5rem; font-size:.95rem; font-weight:600; color:var(--paper-ink-dim); line-height:1.4;}
+  .pipe-arrow{align-self:center; color:var(--ink-faint); font-size:1.2rem;}
+
+  .arch-row{display:grid; grid-template-columns:1.1fr .9fr; gap:1.4rem; margin-top:1.6rem; align-items:start;}
+  .seat-demo{
+    display:grid; grid-template-columns:repeat(10,1fr); gap:5px; padding:1.1rem;
+  }
+  .seat{aspect-ratio:1; border-radius:5px; background:rgba(17,17,19,.06); transition:background .25s ease, transform .25s ease;}
+  .seat.filled{transform:scale(1.06);}
+  .seat.g1{background:var(--accent);}
+  .seat.g2{background:var(--positive);}
+  .seat.g3{background:var(--risk);}
+  .seat.g4{background:#9aa0c9;}
+  .demo-caption{margin-top:.8rem; font-size:.95rem; font-weight:600; color:var(--ink-faint); font-family:var(--mono);}
+  .pill-row{display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.4rem;}
+  .pill{
+    font-family:var(--mono); font-size:.9rem; font-weight:700; padding:.5em .95em; border-radius:999px;
+    background:rgba(245,245,247,.07); border:1px solid var(--line); color:var(--ink-dim);
+  }
+  .fine{margin-top:1rem; font-size:1rem; font-weight:600; color:var(--ink-dim);}
+  .db-note{margin-top:1.4rem; padding:1rem 1.2rem; font-size:1rem; font-weight:700;}
+
+  /* ===== Section 7 — impact ===== */
+  .impact-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; margin-top:1.8rem;}
+  .impact-card{padding:1.3rem 1.4rem; display:flex; align-items:flex-start; gap:.9rem;}
+  .impact-card h4{font-size:1.05rem; font-weight:800;}
+  .impact-card p{margin-top:.5rem; font-size:1rem; font-weight:600; color:var(--paper-ink-dim); line-height:1.4;}
+
+  /* ===== Section 8 — roadmap timeline ===== */
+  .timeline{position:relative; margin-top:2.6rem; padding-top:.4rem;}
+  .timeline-track{position:absolute; top:22px; left:22px; right:22px; height:2px; background:var(--line);}
+  .timeline-row{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; position:relative;}
+  .timeline-node{display:flex; flex-direction:column; align-items:flex-start; gap:.9rem;}
+  .timeline-node .badge{
+    width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:var(--accent); color:var(--paper-ink); font-family:var(--mono); font-weight:800; font-size:1.1rem;
+    position:relative; z-index:1; border:4px solid var(--bg);
+  }
+  .timeline-node h4{font-size:1.1rem;}
+  .timeline-node .tf{font-family:var(--mono); font-size:.85rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.03em;}
+  .defer-track{margin-top:2.4rem; padding-top:1.4rem; border-top:1px dashed var(--line);}
+  .defer-label{font-family:var(--mono); font-size:.85rem; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.04em; margin-bottom:.8rem;}
+  .defer-row{display:flex; flex-wrap:wrap; gap:.55rem;}
+  .chip-off{
+    font-family:var(--mono); font-size:.88rem; font-weight:600; padding:.4em .8em; border-radius:8px;
+    background:rgba(245,245,247,.04); border:1px dashed var(--line); color:var(--ink-faint);
+  }
+
+  /* ===== Section 9 — ask ===== */
+  .ask-chips{display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; margin-top:2rem;}
+  .ask-chip{padding:1.5rem 1.5rem; display:flex; align-items:center;}
+  .ask-chip p{font-size:1.15rem; font-weight:800; line-height:1.3;}
+
+  /* ===== Section 10 — closing ===== */
+  .closing-links{display:flex; flex-direction:column; gap:.5rem; margin-top:2rem; font-family:var(--mono); font-size:.95rem; font-weight:600; color:var(--ink-dim);}
+  .closing-links a{text-decoration-color:rgba(234,182,62,.5);}
+  .thanks{margin-top:2rem; font-size:1.3rem; font-weight:800; color:var(--accent);}
+
+  @media (max-width:860px){
+    nav.rail{left:.5rem; gap:.4rem;}
+    nav.rail button .label{display:none;}
+    .stat-row, .trio, .split, .impact-grid, .arch-row, .hero-row, .lit-grid, .question-strip, .ask-chips, .timeline-row{grid-template-columns:1fr;}
+    .hero-team{grid-template-columns:repeat(2,1fr);}
+    .ba-pair{grid-template-columns:1fr; gap:.3rem;}
+    .seat-demo{grid-template-columns:repeat(8,1fr);}
+    .timeline-track{display:none;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+    #deck{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+  <header class="chrome">
+    <div class="wordmark">
+      <span class="mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      SeatWise <b>Kerala</b>
+    </div>
+    <div class="counter"><span id="secNow">01</span> / <span id="secTotal">10</span></div>
+  </header>
+
+  <nav class="rail" aria-label="Presentation sections">
+    <button data-idx="0" class="active" aria-label="Jump to Opening"><span class="dot"></span><span class="label">Opening</span></button>
+    <button data-idx="1" aria-label="Jump to Problem"><span class="dot"></span><span class="label">Problem</span></button>
+    <button data-idx="2" aria-label="Jump to Survey"><span class="dot"></span><span class="label">Ground Reality</span></button>
+    <button data-idx="3" aria-label="Jump to Literature"><span class="dot"></span><span class="label">Literature</span></button>
+    <button data-idx="4" aria-label="Jump to Approach"><span class="dot"></span><span class="label">Our Approach</span></button>
+    <button data-idx="5" aria-label="Jump to Architecture"><span class="dot"></span><span class="label">How It Works</span></button>
+    <button data-idx="6" aria-label="Jump to Impact"><span class="dot"></span><span class="label">Impact</span></button>
+    <button data-idx="7" aria-label="Jump to Roadmap"><span class="dot"></span><span class="label">Roadmap</span></button>
+    <button data-idx="8" aria-label="Jump to Team and Ask"><span class="dot"></span><span class="label">Team &amp; Ask</span></button>
+    <button data-idx="9" aria-label="Jump to Closing"><span class="dot"></span><span class="label">Closing</span></button>
+  </nav>
+
+  <main id="deck">
+
+    <!-- 1 — OPENING -->
+    <section class="panel" id="s1" aria-label="Opening">
+      <div class="panel-inner">
+        <p class="eyebrow">SeatWise Kerala &middot; KTU Zeroth Presentation</p>
+        <h1 class="display-xl">One exam hall, once, is easy.<br>Every exam hall in Kerala, every cycle, is not.</h1>
+        <div class="hero-row">
+          <div>
+            <p class="lede">Generalizing a seating-allocation tool already running a real college exam cell into a platform any school, polytechnic or university in Kerala can use.</p>
+            <p class="meta-line">10 sections &middot; ~14 minutes &middot; &uarr; &darr; or the dots on the left to navigate</p>
+          </div>
+          <figure class="card hero-visual">
+            <div class="desks">
+              <div class="desk d-y"></div><div class="desk d-m"></div><div class="desk d-c"></div><div class="desk d-d"></div>
+              <div class="desk d-m"></div><div class="desk d-d"></div><div class="desk d-y"></div><div class="desk d-c"></div>
+              <div class="desk d-c"></div><div class="desk d-y"></div><div class="desk d-d"></div><div class="desk d-m"></div>
+            </div>
+            <figcaption>No two neighbours alike</figcaption>
+          </figure>
+        </div>
+        <div class="hero-team">
+          <div class="card">
+            <div class="role-chip">1</div>
+            <div class="role">Presenter</div>
+            <div class="name">Member 1</div>
+            <div class="focus">Opens &amp; closes the review.</div>
+          </div>
+          <div class="card">
+            <div class="role-chip">2</div>
+            <div class="role">Problem &amp; Research</div>
+            <div class="name">Member 2</div>
+            <div class="focus">Problem framing, our survey.</div>
+          </div>
+          <div class="card">
+            <div class="role-chip">3</div>
+            <div class="role">Prior Art &amp; Design</div>
+            <div class="name">Member 3</div>
+            <div class="focus">Literature, approach, architecture.</div>
+          </div>
+          <div class="card">
+            <div class="role-chip">4</div>
+            <div class="role">Impact &amp; Roadmap</div>
+            <div class="name">Member 4</div>
+            <div class="focus">Social relevance, scope, the ask.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 — PROBLEM -->
+    <section class="panel" id="s2" aria-label="The Problem">
+      <div class="panel-inner">
+        <p class="eyebrow">01 / Ground Truth</p>
+        <h2 class="display-lg">Seating is the one exam-day task every institution still does entirely by hand.</h2>
+        <div class="stat-row">
+          <div class="card stat-card">
+            <span class="stat-num" data-count="150" data-suffix="+">150+</span>
+            <p>colleges. Same problem, alone.</p>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-num" data-count="1000" data-suffix="s">1000s</span>
+            <p>schools. Even less staff.</p>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-num" data-count="0" data-suffix="">0</span>
+            <p>shared digital seat records.</p>
+          </div>
+        </div>
+        <div class="trio">
+          <div class="card trio-item">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <h3>Time</h3>
+            <p>Hours lost, every cycle</p>
+          </div>
+          <div class="card trio-item">
+            <svg class="icon risk" viewBox="0 0 24 24"><path d="M12 3 21 19 3 19Z" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="16.2" r=".7" fill="currentColor" stroke="none"/></svg>
+            <h3>Risk</h3>
+            <p>Unmanaged adjacency</p>
+          </div>
+          <div class="card trio-item">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
+            <h3>Accountability</h3>
+            <p>No record, no trace</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 — SURVEY -->
+    <section class="panel" id="s3" aria-label="Ground Reality and Survey">
+      <div class="panel-inner">
+        <p class="eyebrow">02 / Ground Reality &amp; Our Survey</p>
+        <h2 class="display-lg">Before we designed anything, we asked the people who deal with this firsthand.</h2>
+        <div class="split">
+          <div class="card pad" style="display:flex; flex-direction:column;">
+            <h3>Who we asked</h3>
+            <ul class="who-list">
+              <li><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-4 3.2-6.4 7-6.4s7 2.4 7 6.4"/></svg> Students</li>
+              <li><svg class="icon" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17c0-1.8 1.8-3 4-3s4 1.2 4 3"/></svg> Exam-cell staff</li>
+              <li><svg class="icon" viewBox="0 0 24 24"><path d="M4 21V10l8-5 8 5v11"/><line x1="4" y1="21" x2="20" y2="21"/><rect x="10" y="14" width="4" height="7"/></svg> 3 institution types</li>
+            </ul>
+            <div class="who-anchor">
+              <span class="stat-num">40&ndash;60</span>
+              <p>target responses before next review</p>
+            </div>
+          </div>
+          <div class="card pad">
+            <h3>Early signal</h3>
+            <div class="bar-chart">
+              <div class="bar-row"><span class="bar-label">Manual sheet / Excel</span><span class="bar-val">72%*</span><span class="bar-track"><span class="bar-fill" style="width:72%"></span></span></div>
+              <div class="bar-row"><span class="bar-label">Suspected adjacency malpractice</span><span class="bar-val">54%*</span><span class="bar-track"><span class="bar-fill" style="width:54%"></span></span></div>
+              <div class="bar-row"><span class="bar-label">No record kept</span><span class="bar-val">81%*</span><span class="bar-track"><span class="bar-fill" style="width:81%"></span></span></div>
+              <div class="bar-row"><span class="bar-label">Wants a free shared tool</span><span class="bar-val">89%*</span><span class="bar-track"><span class="bar-fill" style="width:89%"></span></span></div>
+            </div>
+            <span class="tag-placeholder">Illustrative &mdash; real results pending</span>
+          </div>
+        </div>
+        <div class="question-strip">
+          <div class="card qtoken"><div class="n">01</div><p>How decided?</p></div>
+          <div class="card qtoken"><div class="n">02</div><p>Malpractice freq.</p></div>
+          <div class="card qtoken"><div class="n">03</div><p>Time spent</p></div>
+          <div class="card qtoken"><div class="n">04</div><p>Any record?</p></div>
+          <div class="card qtoken"><div class="n">05</div><p>Want a tool?</p></div>
+          <div class="card qtoken"><div class="n">06</div><p>Open feedback</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 — LITERATURE -->
+    <section class="panel" id="s4" aria-label="Literature Survey">
+      <div class="panel-inner">
+        <p class="eyebrow">03 / Literature Survey</p>
+        <h2 class="display-lg">This is a studied problem &mdash; just never studied as a shared platform.</h2>
+        <div class="lit-grid">
+          <div class="card lit-card"><div class="n">01</div><div><div class="t">Genetic optimizer</div><div class="y">Springer &middot; 2021</div></div></div>
+          <div class="card lit-card"><div class="n">02</div><div><div class="t">Graph colouring</div><div class="y">AJERD &middot; 2023</div></div></div>
+          <div class="card lit-card"><div class="n">03</div><div><div class="t">Centralized packing</div><div class="y">ResearchGate</div></div></div>
+          <div class="card lit-card"><div class="n">04</div><div><div class="t">Seat + duty allocation</div><div class="y">IEEE &middot; 2018</div></div></div>
+          <div class="card lit-card"><div class="n">05</div><div><div class="t">oPESA / SmartSeat</div><div class="y">2018 &ndash; 2024</div></div></div>
+          <div class="card lit-card"><div class="n">06</div><div><div class="t">Timetabling surveys</div><div class="y">AI Review &middot; 2024</div></div></div>
+          <div class="card lit-card hi"><div class="n">07</div><div><div class="t">SeatWise Kerala</div><div class="y">Multi-tenant platform</div></div></div>
+        </div>
+        <p class="callout">Every prior approach optimizes seating for <em>one fixed institution</em>. None ask: what if any institution could configure itself into the same engine?</p>
+        <p class="refs">Springer &#39;21 &middot; AJERD &#39;23 &middot; IEEE &#39;18 &amp; &#39;24 &middot; oPESA &middot; SmartSeat &#39;24 &middot; AI Review &#39;24 &mdash; full citations in TEAM_ROLES.md</p>
+      </div>
+    </section>
+
+    <!-- 5 — APPROACH -->
+    <section class="panel" id="s5" aria-label="Our Proposed System">
+      <div class="panel-inner">
+        <p class="eyebrow">04 / Our Approach</p>
+        <h2 class="display-lg">We're not inventing a new algorithm. We're removing the assumption that there's only one institution.</h2>
+        <div class="ba-grid">
+          <div class="card ba-pair"><h4>Tenancy</h4><div class="before">Single college, hardcoded</div><div class="arrow">&rarr;</div><div class="after">Multi-tenant configuration</div></div>
+          <div class="card ba-pair"><h4>Identity</h4><div class="before">One fixed ID regex</div><div class="arrow">&rarr;</div><div class="after">Per-institution ID pattern</div></div>
+          <div class="card ba-pair"><h4>Room layout</h4><div class="before">Fixed 45-seat hall</div><div class="arrow">&rarr;</div><div class="after">Configurable per room</div></div>
+          <div class="card ba-pair"><h4>Anti-malpractice</h4><div class="before">Hardcoded max-3 rule</div><div class="arrow">&rarr;</div><div class="after">Configurable constraint</div></div>
+          <div class="card ba-pair"><h4>State</h4><div class="before">Manual file hand-off</div><div class="arrow">&rarr;</div><div class="after">Persistent database</div></div>
+        </div>
+        <blockquote class="callout">The packing algorithm never needed to know whether <em>grouping</em> meant branch, division, or class-section. Not a rewrite &mdash; a platform hiding inside an already-correct algorithm.</blockquote>
+      </div>
+    </section>
+
+    <!-- 6 — ARCHITECTURE -->
+    <section class="panel" id="s6" aria-label="Architecture and How It Works">
+      <div class="panel-inner">
+        <p class="eyebrow">05 / How It Works</p>
+        <h2 class="display-lg">Four phases, same as the prototype already running at our college.</h2>
+        <div class="pipeline">
+          <div class="card pipe-step"><span class="n">01</span><h4>Compile</h4><small>Messy files &rarr; one roster</small></div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="card pipe-step"><span class="n">02</span><h4>Pack</h4><small>Capacity + anti-adjacency</small></div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="card pipe-step"><span class="n">03</span><h4>Seat</h4><small>FIFO, column-first</small></div>
+          <div class="pipe-arrow">&rarr;</div>
+          <div class="card pipe-step"><span class="n">04</span><h4>Render</h4><small>Charts + digital record</small></div>
+        </div>
+        <div class="arch-row">
+          <div class="card pad">
+            <div class="seat-demo" id="seatDemo" aria-hidden="true"></div>
+            <p class="demo-caption">Simulated allocation, live</p>
+          </div>
+          <div>
+            <p class="fine">Stack &mdash; boring, proven, free-tier:</p>
+            <div class="pill-row">
+              <span class="pill">Next.js</span>
+              <span class="pill">PostgreSQL &middot; Supabase</span>
+              <span class="pill">Python engine</span>
+              <span class="pill">Row-Level Security</span>
+              <span class="pill">Vercel</span>
+            </div>
+            <div class="card db-note">Room + column + bench: one unique constraint. Double-booking becomes impossible, not just unlikely.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 — IMPACT -->
+    <section class="panel" id="s7" aria-label="Social Relevance and Impact">
+      <div class="panel-inner">
+        <p class="eyebrow">06 / Social Relevance</p>
+        <h2 class="display-lg">The algorithm is the core. Making it free for schools with no exam controller is the point.</h2>
+        <div class="impact-grid">
+          <div class="card impact-card">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-4 3.2-6.4 7-6.4s7 2.4 7 6.4"/></svg>
+            <div><h4>Students</h4><p>Fewer risks, transparent record</p></div>
+          </div>
+          <div class="card impact-card">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17c0-1.8 1.8-3 4-3s4 1.2 4 3"/></svg>
+            <div><h4>Exam-cell staff</h4><p>Hours saved, every cycle</p></div>
+          </div>
+          <div class="card impact-card">
+            <svg class="icon positive" viewBox="0 0 24 24"><path d="M4 21V10l8-5 8 5v11"/><line x1="4" y1="21" x2="20" y2="21"/><rect x="10" y="14" width="4" height="7"/></svg>
+            <div><h4>Under-resourced schools</h4><p>Free tier, real equity</p></div>
+          </div>
+          <div class="card impact-card">
+            <svg class="icon positive" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6l7-3Z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
+            <div><h4>The state system</h4><p>Shared process, real audits</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 — ROADMAP -->
+    <section class="panel" id="s8" aria-label="Roadmap">
+      <div class="panel-inner">
+        <p class="eyebrow">07 / Roadmap</p>
+        <h2 class="display-lg">We know exactly what we're building this semester &mdash; and what we're deliberately not.</h2>
+        <div class="timeline">
+          <div class="timeline-track" aria-hidden="true"></div>
+          <div class="timeline-row">
+            <div class="timeline-node"><div class="badge">A</div><h4>Academic MVP</h4><span class="tf">This semester</span></div>
+            <div class="timeline-node"><div class="badge">B</div><h4>Real Pilots</h4><span class="tf">Next 2&ndash;6 months</span></div>
+            <div class="timeline-node"><div class="badge">C</div><h4>Startup</h4><span class="tf">Registered company</span></div>
+          </div>
+        </div>
+        <div class="defer-track">
+          <div class="defer-label">Deferred on purpose, not forgotten</div>
+          <div class="defer-row">
+            <span class="chip-off">Offline mode</span>
+            <span class="chip-off">ERP integration</span>
+            <span class="chip-off">Native app</span>
+            <span class="chip-off">AI detection</span>
+            <span class="chip-off">Invigilator duty</span>
+            <span class="chip-off">Notifications</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 — TEAM & ASK -->
+    <section class="panel" id="s9" aria-label="Team and The Ask">
+      <div class="panel-inner">
+        <p class="eyebrow">08 / The Ask</p>
+        <h2 class="display-lg">This is a zeroth review &mdash; pressure-test the plan, not a demo.</h2>
+        <div class="ask-chips">
+          <div class="card ask-chip"><p>Problem framing?</p></div>
+          <div class="card ask-chip"><p>Scope realistic?</p></div>
+          <div class="card ask-chip"><p>Stack sanity-check</p></div>
+          <div class="card ask-chip"><p>Pilot guidance</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 — CLOSING -->
+    <section class="panel" id="s10" aria-label="Closing">
+      <div class="panel-inner">
+        <p class="eyebrow">09 / Closing</p>
+        <h1 class="display-xl">One platform. Every exam hall in Kerala. Starting with ours.</h1>
+        <p class="lede">The core algorithm already works &mdash; in production at our own college today. We're proposing the discipline to make it belong to every institution that needs it.</p>
+        <div class="closing-links">
+          <span>Prototype in production &middot; <a href="https://github.com/muhammedrinshidvpr-coder/exam-seating-tkm" target="_blank" rel="noopener">github.com/muhammedrinshidvpr-coder/exam-seating-tkm</a></span>
+          <span>Full plan &middot; <code>planning/</code> in this repository</span>
+        </div>
+        <p class="thanks">Thank you &mdash; happy to take questions.</p>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+(function(){
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  var dots = Array.prototype.slice.call(document.querySelectorAll('nav.rail button'));
+  var deck = document.getElementById('deck');
+  var secNow = document.getElementById('secNow');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var activeIdx = 0;
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  function setActive(i){
+    activeIdx = i;
+    dots.forEach(function(d, di){ d.classList.toggle('active', di === i); });
+    secNow.textContent = pad(i + 1);
+  }
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting && e.intersectionRatio > 0.5){
+        var idx = panels.indexOf(e.target);
+        if(idx > -1) setActive(idx);
+      }
+    });
+  }, { root: deck, threshold: [0.5] });
+  panels.forEach(function(p){ io.observe(p); });
+
+  dots.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var i = parseInt(btn.getAttribute('data-idx'), 10);
+      panels[i].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    });
+  });
+
+  window.addEventListener('keydown', function(ev){
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if(['ArrowDown','PageDown',' '].indexOf(ev.key) > -1){
+      ev.preventDefault();
+      var next = Math.min(activeIdx + 1, panels.length - 1);
+      panels[next].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    } else if(['ArrowUp','PageUp'].indexOf(ev.key) > -1){
+      ev.preventDefault();
+      var prev = Math.max(activeIdx - 1, 0);
+      panels[prev].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    }
+  });
+
+  // stat count-up
+  var counted = new WeakSet();
+  var statIo = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting && !counted.has(e.target)){
+        counted.add(e.target);
+        var el = e.target;
+        var raw = el.getAttribute('data-count');
+        var target = parseInt(raw, 10);
+        var suffix = el.getAttribute('data-suffix') || '';
+        if(isNaN(target)){ return; }
+        if(reduced){ el.textContent = target + suffix; return; }
+        el.textContent = '0' + suffix;
+        var start = null, dur = 900;
+        function step(ts){
+          if(!start) start = ts;
+          var p = Math.min((ts - start) / dur, 1);
+          var val = Math.round(target * (1 - Math.pow(1 - p, 3)));
+          el.textContent = val + suffix;
+          if(p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+    });
+  }, { threshold: 0.6 });
+  document.querySelectorAll('.stat-num[data-count]').forEach(function(el){ statIo.observe(el); });
+
+  // seat allocation demo
+  var demo = document.getElementById('seatDemo');
+  var COLS = 10, ROWS = 5, GROUPS = ['g1','g2','g3','g4'];
+  var cells = [];
+  for(var i = 0; i < COLS * ROWS; i++){
+    var d = document.createElement('div');
+    d.className = 'seat';
+    demo.appendChild(d);
+    cells.push(d);
+  }
+
+  function groupAt(idx){
+    return cells[idx].dataset.g || null;
+  }
+
+  function fillStep(i){
+    var col = i % COLS;
+    var leftGroup = col > 0 ? groupAt(i - 1) : null;
+    var topGroup = i >= COLS ? groupAt(i - COLS) : null;
+    var choice = GROUPS[Math.floor(Math.random() * GROUPS.length)];
+    var tries = 0;
+    while((choice === leftGroup || choice === topGroup) && tries < 8){
+      choice = GROUPS[Math.floor(Math.random() * GROUPS.length)];
+      tries++;
+    }
+    cells[i].dataset.g = choice;
+    cells[i].className = 'seat filled ' + choice;
+  }
+
+  var demoTimer = null, demoStep = 0;
+  function resetDemo(){
+    cells.forEach(function(c){ c.className = 'seat'; delete c.dataset.g; });
+    demoStep = 0;
+  }
+  function tick(){
+    if(demoStep < cells.length){
+      fillStep(demoStep);
+      demoStep++;
+    } else {
+      clearInterval(demoTimer);
+      setTimeout(function(){ resetDemo(); startDemo(); }, 1700);
+      return;
+    }
+  }
+  function startDemo(){
+    if(reduced){
+      for(var i = 0; i < cells.length; i++) fillStep(i);
+      return;
+    }
+    clearInterval(demoTimer);
+    demoTimer = setInterval(tick, 55);
+  }
+  function stopDemo(){ clearInterval(demoTimer); }
+
+  var demoIo = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting) startDemo(); else stopDemo();
+    });
+  }, { threshold: 0.4 });
+  demoIo.observe(document.getElementById('s6'));
+
+})();
+</script>
+</body>
+</html>

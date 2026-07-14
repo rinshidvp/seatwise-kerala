@@ -23,6 +23,20 @@ Full master plan lives in [`planning/`](planning/) — start at
 Planning complete. Implementation not yet started — see
 [`planning/06_next_actions.md`](planning/06_next_actions.md) for the current priority list.
 
+## Zeroth Presentation
+
+Materials for the KTU zeroth review live in [`presentation/`](presentation/) — a self-contained
+website built as an actual slide deck (not a scrolling web page), plus the full script and a
+per-member prep plan. Start at [`presentation/README.md`](presentation/README.md). This is the
+deliverable actually used in front of the review panel.
+
+## Project Showcase Website
+
+[`presentation-web/`](presentation-web/) is a separate Next.js scrolling website used as a general
+project showcase (not the zeroth-review slide deck above). It's the current team training ground —
+see [`planning/team_tasks/`](planning/team_tasks/) for the per-member tasks being used to onboard
+the team onto Cursor and Git before backend work starts.
+
 ## Team
 
 4 members — add names/roles here.
