@@ -20,8 +20,17 @@ Full master plan lives in [`planning/`](planning/) — start at
 
 ## Status
 
-Planning complete. Implementation not yet started — see
-[`planning/06_next_actions.md`](planning/06_next_actions.md) for the current priority list.
+Building a minimal, config-driven version of the product (see [`app/`](app/) below) ahead of the
+zeroth presentation. The full multi-tenant rewrite in
+[`planning/06_next_actions.md`](planning/06_next_actions.md) is still the longer-term plan.
+
+## The Product
+
+[`app/`](app/) is the real product code — the original single-college Streamlit tool, being made
+config-driven (institution profile instead of hardcoded constants) as a minimal proof of the
+generalization claim. See [`app/README.md`](app/README.md) to run it, and
+[`planning/team_tasks/05_mvp_team_plan.md`](planning/team_tasks/05_mvp_team_plan.md) for the
+current team task split.
 
 ## Zeroth Presentation
 
@@ -33,9 +42,9 @@ deliverable actually used in front of the review panel.
 ## Project Showcase Website
 
 [`presentation-web/`](presentation-web/) is a separate Next.js scrolling website used as a general
-project showcase (not the zeroth-review slide deck above). It's the current team training ground —
-see [`planning/team_tasks/`](planning/team_tasks/) for the per-member tasks being used to onboard
-the team onto Cursor and Git before backend work starts.
+project showcase (not the zeroth-review slide deck above, and not the product in `app/`). Work on
+it is **paused** in favor of `app/` until after the zeroth presentation — see
+[`planning/team_tasks/00_presentation_website_team_plan.md`](planning/team_tasks/00_presentation_website_team_plan.md).
 
 ## Team
 

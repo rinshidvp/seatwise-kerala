@@ -1,5 +1,11 @@
 # Presentation Website Team Plan
 
+**PAUSED (2026-07-14):** the team has been redirected to building a minimal working
+version of the real SeatWise product before the zeroth presentation. See
+[`05_mvp_team_plan.md`](05_mvp_team_plan.md) for the current priority. Nobody had
+started this plan yet, so nothing here is lost — resume it after the zeroth
+presentation using the files below as-is.
+
 This plan is for starting with the `presentation-web` website first. The goal is not to build the full SeatWise product yet. The goal is to transform the presentation website into a cleaner, more complete project showcase while giving each member a small Cursor task.
 
 **Note:** `presentation-web` is a separate thing from `presentation/` (the actual KTU zeroth-review slide deck). `presentation-web` is a training ground / general project showcase, not the review deliverable.
