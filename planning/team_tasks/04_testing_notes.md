@@ -13,16 +13,17 @@ Nirmal
 
 ## Result
 
-- npm install:
-- npm run dev:
-- npm run lint:
-- npm run build:
+- npm install: pass
+- npm run dev: not executed in this terminal session
+- npm run lint: pass
+- npm run build: pass
 
 ## Issues Found
 
-- Pending.
+- No issues found with linting or build.
 
 ## Notes For Leader
 
-- Pending.
+- `npm install`, `npm run lint`, and `npm run build` were verified successfully.
+- `npm run dev` was not executed here because the development server launch was not completed in the current shell.
 
