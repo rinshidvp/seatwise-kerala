@@ -42,16 +42,23 @@ export function SectionNav() {
             key={id}
             href={`#${id}`}
             aria-label={`Jump to ${label}`}
+            aria-current={active === id ? "step" : undefined}
             className="group flex items-center gap-2.5"
           >
             <span
-              className={`h-2.5 w-2.5 rounded-full border transition-all ${
+              className={`h-2.5 w-2.5 rounded-full border transition-all duration-200 ${
                 active === id
-                  ? "border-accent bg-accent shadow-[0_0_0_4px_rgba(234,182,62,0.2)]"
+                  ? "scale-110 border-accent bg-accent shadow-[0_0_0_4px_rgba(234,182,62,0.2)]"
                   : "border-foreground/30 bg-foreground/20"
               }`}
             />
-            <span className="pointer-events-none translate-x-[-6px] rounded-md border border-line bg-foreground/8 px-2 py-1 font-mono text-[0.75rem] opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+            <span
+              className={`pointer-events-none translate-x-[-6px] rounded-md border px-2 py-1 font-mono text-[0.75rem] transition ${
+                active === id
+                  ? "translate-x-0 border-accent/40 bg-accent/10 text-foreground opacity-100"
+                  : "border-line bg-foreground/8 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+              }`}
+            >
               {label}
             </span>
           </a>
@@ -67,8 +74,9 @@ export function SectionNav() {
             key={id}
             href={`#${id}`}
             aria-label={label}
-            className={`h-2 w-2 rounded-full transition ${
-              active === id ? "bg-accent" : "bg-foreground/25"
+            aria-current={active === id ? "step" : undefined}
+            className={`rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+              active === id ? "h-2 w-5 bg-accent" : "h-2 w-2 bg-foreground/25"
             }`}
           />
         ))}
