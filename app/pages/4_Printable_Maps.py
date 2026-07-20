@@ -2,13 +2,19 @@ import streamlit as st
 import pandas as pd
 import streamlit.components.v1 as components
 import base64
+from config import get_active_profile
 
-st.set_page_config(page_title="Phase 3: Printable Maps", layout="wide")
-st.title("🖨️ Phase 3: Classroom Visual Maps")
+st.set_page_config(page_title="Step 4: Printable Maps", layout="wide")
+st.title("🖨️ Step 4: Classroom Visual Maps")
 st.markdown("Upload your **Final Bench Plan (Excel)** to generate beautiful, printable classroom diagrams for students and teachers.")
 
 def generate_visual_html(df):
     """Converts the Bench DataFrame into a beautiful printable HTML map without the blackboard."""
+    profile_name, profile = get_active_profile()
+    columns = profile["columns"]
+    benches_per_column = profile["benches_per_column"]
+    total_benches = columns * benches_per_column
+
     html = """
     <html>
     <head>
@@ -47,15 +53,15 @@ def generate_visual_html(df):
         html += f'<div class="room-layout">'
         
         benches = group.to_dict('records')
-        # Ensure there are exactly 15 benches for the perfect 3x5 visual grid
-        while len(benches) < 15:
+        # Fill any empty benches required by the active institution profile.
+        while len(benches) < total_benches:
             benches.append({'Class No': len(benches)+1, 'Left': '', 'Middle': '', 'Right': ''})
             
-        # Draw 3 Columns (5 benches per column)
-        for col_idx in range(3):
+        # Draw columns based on the active institution profile.
+        for col_idx in range(columns):
             html += f'<div class="column">'
-            for b_idx in range(5):
-                actual_idx = col_idx * 5 + b_idx
+            for b_idx in range(benches_per_column):
+                actual_idx = col_idx * benches_per_column + b_idx
                 bench = benches[actual_idx]
                 
                 # Clean up NaN or blank values
