@@ -7,14 +7,16 @@
 From the current [TRD.md](../TRD.md) and [architecture.md](../architecture.md), these values
 are baked into code and must become per-institution **data**, not constants:
 
-| Hardcoded today | Where | Must become |
-|---|---|---|
-| Room capacity = 45 | Phase 1 (Matrix Generator) | `rooms.capacity` — per-room field, set by institution admin |
-| Max 3 distinct branches/groups per room | Phase 1 | `institution.max_groups_per_room` — configurable diversity constraint (schools may want max 1–2 sections per room; large colleges may tolerate more) |
-| Bench layout: 3 columns (Left/Middle/Right) × 15 benches | Phase 2/3 (Bench Allocator, Printable Maps) | `rooms.columns`, `rooms.benches_per_column` — per-room geometry, since school classrooms, labs, and lecture halls all differ physically |
-| Roll number regex `B\d{2}[A-Z]+\d+` | Phase 0 (Data Compiler) | `institution.id_pattern` — a regex or format string chosen per institution (KTU roll numbers vs. school admission numbers vs. polytechnic register numbers all look different) |
-| "Branch/Division" vocabulary | Throughout | `institution.grouping_label` — the same structural concept (a group of students who shouldn't sit together) renamed per institution type: "Branch/Division" (college), "Class/Section" (school), "Department/Batch" (polytechnic) |
-| Filename = branch name convention (Phase 0) | Phase 0 | Explicit metadata form fields at upload time, not filename parsing — removes a fragile convention that doesn't generalize |
+
+| Hardcoded today                                          | Where                                       | Must become                                                                                                                                                                                                                       |
+| -------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Room capacity = 45                                       | Phase 1 (Matrix Generator)                  | `rooms.capacity` — per-room field, set by institution admin                                                                                                                                                                       |
+| Max 3 distinct branches/groups per room                  | Phase 1                                     | `institution.max_groups_per_room` — configurable diversity constraint (schools may want max 1–2 sections per room; large colleges may tolerate more)                                                                              |
+| Bench layout: 3 columns (Left/Middle/Right) × 15 benches | Phase 2/3 (Bench Allocator, Printable Maps) | `rooms.columns`, `rooms.benches_per_column` — per-room geometry, since school classrooms, labs, and lecture halls all differ physically                                                                                           |
+| Roll number regex `B\d{2}[A-Z]+\d+`                      | Phase 0 (Data Compiler)                     | `institution.id_pattern` — a regex or format string chosen per institution (KTU roll numbers vs. school admission numbers vs. polytechnic register numbers all look different)                                                    |
+| "Branch/Division" vocabulary                             | Throughout                                  | `institution.grouping_label` — the same structural concept (a group of students who shouldn't sit together) renamed per institution type: "Branch/Division" (college), "Class/Section" (school), "Department/Batch" (polytechnic) |
+| Filename = branch name convention (Phase 0)              | Phase 0                                     | Explicit metadata form fields at upload time, not filename parsing — removes a fragile convention that doesn't generalize                                                                                                         |
+
 
 **Principle:** everything that differs between institutions must live in a database row, editable
 through an admin UI, never in a Python constant or file-naming convention.
@@ -58,13 +60,15 @@ rather than remembering to add the filter in every handler (see
 
 ## 3. How Institution Types Differ — and How the Engine Absorbs the Difference
 
-| Aspect | School (K–12) | Polytechnic | Engineering College (current TKM baseline) | University |
-|---|---|---|---|---|
-| Student identifier | Admission number (institution-local, often just digits) | Register number | KTU roll number (`B\d{2}[A-Z]+\d+`) | Varies by affiliated college |
-| Grouping unit | Class + Section (e.g. "10-A") | Department + Batch | Branch + Division | Multiple affiliated colleges, each with own scheme |
-| Typical room | General classroom, less standardized bench geometry | Lab or classroom | Lecture hall, 3-col × 15-bench standard | Mixed |
-| Anti-collusion need | Very high (same-section students know each other well; often only 1 section per room tolerated) | Moderate | Moderate (current max-3 rule) | Varies |
-| Digital literacy of admin staff | Lower on average, esp. rural schools | Moderate | Higher | Higher |
+
+| Aspect                          | School (K–12)                                                                                   | Polytechnic        | Engineering College (current TKM baseline) | University                                         |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------ | -------------------------------------------------- |
+| Student identifier              | Admission number (institution-local, often just digits)                                         | Register number    | KTU roll number (`B\d{2}[A-Z]+\d+`)        | Varies by affiliated college                       |
+| Grouping unit                   | Class + Section (e.g. "10-A")                                                                   | Department + Batch | Branch + Division                          | Multiple affiliated colleges, each with own scheme |
+| Typical room                    | General classroom, less standardized bench geometry                                             | Lab or classroom   | Lecture hall, 3-col × 15-bench standard    | Mixed                                              |
+| Anti-collusion need             | Very high (same-section students know each other well; often only 1 section per room tolerated) | Moderate           | Moderate (current max-3 rule)              | Varies                                             |
+| Digital literacy of admin staff | Lower on average, esp. rural schools                                                            | Moderate           | Higher                                     | Higher                                             |
+
 
 **Design consequence:** the allocation algorithm's *interface* (a list of students each tagged
 with one "grouping" value, a set of rooms each with a capacity, and a max-groups-per-room
@@ -78,12 +82,12 @@ institution-agnostic in design; only the surrounding system needed to catch up.
 ## 4. Configuration, Not Code — What This Looks Like in Practice
 
 - Institution admin, on first login, fills a short setup form: institution type, ID pattern
-  (with a live regex tester against a sample ID), grouping label, default max-groups-per-room.
+(with a live regex tester against a sample ID), grouping label, default max-groups-per-room.
 - Room inventory is entered once (or CSV-imported) per institution: name, capacity, column count,
-  benches per column — reusable across every future exam at that institution.
+benches per column — reusable across every future exam at that institution.
 - The Phase 0→3 pipeline logic stays conceptually identical; it just reads these values from the
-  institution's config row instead of from hardcoded constants, and persists results to the
-  database instead of round-tripping through downloaded/re-uploaded files.
+institution's config row instead of from hardcoded constants, and persists results to the
+database instead of round-tripping through downloaded/re-uploaded files.
 
 ## 5. What Does NOT Need to Generalize (Scope Discipline)
 
