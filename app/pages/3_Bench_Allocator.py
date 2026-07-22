@@ -1,9 +1,10 @@
 import streamlit as st
 import pandas as pd
 import io
+from config import get_active_profile
 
 st.set_page_config(page_title="Phase 2: Bench Allocator", layout="wide")
-st.title("🪑 Phase 2: Bench & Roll Number Allocator")
+st.title("🪑 Step 3: Bench & Roll Number Allocator")
 st.markdown("Upload the Matrix and your Master Roll Numbers file to generate the physical seating plan.")
 
 col_m, col_r = st.columns(2)
@@ -34,6 +35,9 @@ if st.button("Generate Physical Seating Plan", type="primary"):
             # 3. The Column-First Bench Allocation Engine
             allocation_rows = []
             sl_no = 1
+            profile_name, profile = get_active_profile()
+            total_benches = profile["columns"] * profile["benches_per_column"]
+            capacity = profile["capacity"]
             
             for index, row in df_matrix.iterrows():
                 hall = row['Hall No']
@@ -47,14 +51,13 @@ if st.button("Generate Physical Seating Plan", type="primary"):
                             
                 sorted_branches = sorted(hall_branches.items(), key=lambda item: item[1], reverse=True)
                 
-                # 15 Benches, 3 seats each
-                benches = [{'Left': '', 'Middle': '', 'Right': ''} for _ in range(15)]
-                seat_path = [(i, pos) for pos in ['Left', 'Middle', 'Right'] for i in range(15)]
+                benches = [{'Left': '', 'Middle': '', 'Right': ''} for _ in range(total_benches)]
+                seat_path = [(i, pos) for pos in ['Left', 'Middle', 'Right'] for i in range(total_benches)]
                 seat_idx = 0
                 
                 for branch, count in sorted_branches:
                     for _ in range(count):
-                        if seat_idx < 45:
+                        if seat_idx < capacity:
                             bench_idx, pos = seat_path[seat_idx]
                             
                             # NOW IT WILL FIND THE MATCH!
