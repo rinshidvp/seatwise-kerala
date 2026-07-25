@@ -1,5 +1,24 @@
-export const opening = {
-  eyebrow: "SeatWise Kerala · KTU Zeroth Presentation",
+export const title = {
+  eyebrow: "01 / 17 · SeatWise Kerala",
+  topic: "SeatWise Kerala",
+  tagline: "An Automated Exam Seating Allocator",
+  subtitle: "KTU Zeroth Review Presentation · Socially Relevant Project",
+  rollNumbers: ["[Roll No. 1]", "[Roll No. 2]", "[Roll No. 3]", "[Roll No. 4]"],
+  guideName: "[Guide Name]",
+  department: "[Department]",
+  collegeName: "[College Name]",
+  deskCaption: "No two neighbours alike",
+};
+
+export const team = {
+  eyebrow: "02 / 17 · Meet the Team",
+  headline: "Four roles, one pipeline.",
+  narrative: "Each of us owns a stage of the same problem — from the ground research behind it, to the algorithm that solves it, to the system that ships it.",
+  groupPhoto: "/images/team/group.png",
+};
+
+export const introduction = {
+  eyebrow: "03 / 17 · Introduction",
   headline: [
     "One exam hall, once, is easy.",
     "Every exam hall in Kerala, every cycle, is not.",
@@ -10,81 +29,15 @@ export const opening = {
     "We already have a working prototype — not a concept, but a tool in production today at our college, automating exam seating for a real exam cell.",
     "What we're proposing this semester is to take that single-college tool and generalize it into a platform that any school, polytechnic, or university in Kerala could configure and use.",
   ],
-  meta: "10 sections · ~14 minutes · scroll to explore",
-  deskCaption: "No two neighbours alike",
-  team: [
-    {
-      num: "1",
-      role: "Presentation Lead",
-      name: "Narrative & Delivery",
-      focus: "Opens & closes the review.",
-    },
-    {
-      num: "2",
-      role: "Research Lead",
-      name: "Problem & Fieldwork",
-      focus: "Problem framing, our survey.",
-    },
-    {
-      num: "3",
-      role: "Design Lead",
-      name: "Prior Art & Solution",
-      focus: "Literature, approach, architecture.",
-    },
-    {
-      num: "4",
-      role: "Roadmap Lead",
-      name: "Impact & Scope",
-      focus: "Social relevance, scope, the ask.",
-    },
-  ],
+  meta: "17 slides · KTU Zeroth Review",
+  visual: "/images/decorative/teacher-before-after.png",
 };
 
-export const problem = {
-  eyebrow: "01 / Ground Truth",
-  headline:
-    "Seating is the one exam-day task every institution still does entirely by hand.",
+export const motivation = {
+  eyebrow: "04 / 17 · Motivation & Ground Reality",
+  headline: "We asked the people who deal with this firsthand.",
   narrative: [
-    "There are over 150 engineering colleges in Kerala alone, and every one re-solves this same seating problem independently, every exam cycle.",
-    "Add thousands of schools running SSLC and Plus Two board exams — with far less administrative staff than a college exam cell — and the same unmet need multiplies.",
-    "Right now, essentially zero institutions keep a shared digital record of who sat where.",
-  ],
-  stats: [
-    { value: 150, suffix: "+", label: "colleges. Same problem, alone." },
-    { value: 1000, suffix: "s", label: "schools. Even less staff." },
-    { value: 0, suffix: "", label: "shared digital seat records." },
-  ],
-  trio: [
-    {
-      title: "Time",
-      description: "Hours lost, every cycle",
-      detail:
-        "Hours of manual roster compilation and re-typing, repeated per exam cell, per cycle, forever.",
-      variant: "default" as const,
-    },
-    {
-      title: "Risk",
-      description: "Unmanaged adjacency",
-      detail:
-        "Unconstrained adjacency between classmates is the single easiest way to enable malpractice, handled ad hoc if at all.",
-      variant: "risk" as const,
-    },
-    {
-      title: "Accountability",
-      description: "No record, no trace",
-      detail:
-        "With no digital seat record, there's no way to go back and investigate an incident after the fact.",
-      variant: "default" as const,
-    },
-  ],
-};
-
-export const survey = {
-  eyebrow: "02 / Ground Reality & Our Survey",
-  headline:
-    "Before we designed anything, we asked the people who deal with this firsthand.",
-  narrative: [
-    "We ran a short survey — six questions, aimed at both students and exam-cell staff, across school, polytechnic, and college institutions, not just our own department.",
+    "Before we designed anything, we ran a short survey — six questions, aimed at both students and exam-cell staff, across school, polytechnic, and college institutions, not just our own department.",
     "Target: at least 40 to 60 responses across two or three institution types before the next review.",
   ],
   whoAsked: {
@@ -104,159 +57,309 @@ export const survey = {
     ],
   },
   questions: [
+    { num: "01", full: "How is seating decided today?" },
+    { num: "02", full: "How often have you witnessed or suspected adjacency-enabled malpractice?" },
+    { num: "03", full: "How long does staff spend preparing a seating plan?" },
+    { num: "04", full: "Is any record kept afterward?" },
+    { num: "05", full: "Would a free shared tool be useful?" },
+    { num: "06", full: "What's most annoying about seating logistics today?" },
+  ],
+};
+
+export const problem = {
+  eyebrow: "05 / 17 · Problem Statement",
+  headline: "Seating is still an entirely manual, exam-day task.",
+  narrative: [
+    "There are over 150 engineering colleges in Kerala alone, and every one re-solves this same seating problem independently, every exam cycle.",
+    "Add thousands of schools running SSLC and Plus Two board exams — with far less administrative staff than a college exam cell — and the same unmet need multiplies.",
+  ],
+  stats: [
+    { value: 150, suffix: "+", label: "colleges. Same problem, alone." },
+    { value: 1000, suffix: "s", label: "schools. Even less staff." },
+    { value: 0, suffix: "", label: "shared digital seat records." },
+  ],
+  trio: [
+    {
+      title: "Time",
+      description: "Human error, every cycle",
+      detail:
+        "Hours of manual roster compilation and re-typing, repeated per exam cell, per cycle — the exact kind of repetitive clerical work where mistakes creep in.",
+      variant: "default" as const,
+    },
+    {
+      title: "Risk",
+      description: "Branch clashes go unmanaged",
+      detail:
+        "Unconstrained adjacency between classmates or same-branch students is the easiest way to enable malpractice, handled ad hoc if at all.",
+      variant: "risk" as const,
+    },
+    {
+      title: "Accountability",
+      description: "Messy data, no record",
+      detail:
+        "Roll numbers arrive as messy, unheadered spreadsheets from a dozen teachers. With no clean digital roster and no digital seat record, there's no way to trust the process or investigate an incident after the fact.",
+      variant: "default" as const,
+    },
+  ],
+};
+
+export const objectives = {
+  eyebrow: "06 / 17 · Objectives",
+  headline: "What this software must guarantee — not just automate.",
+  narrative: [
+    "Condensed from our KTU report objectives — each one is a guarantee the current manual process cannot make.",
+  ],
+  items: [
     {
       num: "01",
-      short: "How decided?",
-      full: "How is seating decided today?",
+      title: "Configurable, multi-tenant engine",
+      detail:
+        "One engine any Kerala institution can onboard and configure without touching code.",
     },
     {
       num: "02",
-      short: "Malpractice freq.",
-      full: "How often have you witnessed or suspected adjacency-enabled malpractice?",
+      title: "Deterministic, auditable allocation",
+      detail:
+        "Hard physical-capacity compliance plus a configurable anti-collusion adjacency rule — replacing ad-hoc human judgment with an algorithm that gives the same correct answer every time.",
     },
     {
       num: "03",
-      short: "Time spent",
-      full: "How long does staff spend preparing a seating plan?",
+      title: "Print-ready output, instantly",
+      detail:
+        "Standardized seating charts and a persistent digital record linking every student to a room, bench, and seat — generated in seconds, not hours.",
     },
     {
       num: "04",
-      short: "Any record?",
-      full: "Is any record kept afterward?",
-    },
-    {
-      num: "05",
-      short: "Want a tool?",
-      full: "Would a free shared tool be useful?",
-    },
-    {
-      num: "06",
-      short: "Open feedback",
-      full: "What's most annoying about seating logistics today?",
+      title: "Proven outside our own college",
+      detail:
+        "At least one pilot deployment beyond our home institution, with measured time and error reduction versus the manual baseline.",
     },
   ],
 };
 
-export const literature = {
-  eyebrow: "03 / Literature Survey",
-  headline:
-    "This is a studied problem — just never studied as a shared platform.",
+export const sdg = {
+  eyebrow: "07 / 17 · Sustainable Development Goals",
+  headline: "Two SDGs this project directly advances.",
   narrative: [
-    "A 2021 Springer paper treats exam seating as an NP-complete permutation problem solved with a genetic algorithm. A 2023 AJERD paper uses greedy graph-colouring over a course connection matrix. There are centralized packing algorithms, IEEE systems combining seating with invigilator duty allocation, and platforms like oPESA and SmartSeat — the closest prior art to what we're proposing.",
-    "Zoom out further and exam timetabling — the broader academic field this sits inside — is a well-established constraint-satisfaction problem class, covered by decades of survey literature.",
+    "This is a Socially Relevant Project because the seating problem it removes is a public-sector-scale administrative burden, not a convenience feature for one college.",
   ],
-  papers: [
-    { num: "01", title: "Genetic optimizer", year: "Springer · 2021" },
-    { num: "02", title: "Graph colouring", year: "AJERD · 2023" },
-    { num: "03", title: "Centralized packing", year: "ResearchGate" },
-    { num: "04", title: "Seat + duty allocation", year: "IEEE · 2018" },
-    { num: "05", title: "oPESA / SmartSeat", year: "2018 – 2024" },
-    { num: "06", title: "Timetabling surveys", year: "AI Review · 2024" },
+  goals: [
     {
-      num: "07",
-      title: "SeatWise Kerala",
-      year: "Multi-tenant platform",
-      highlight: true,
+      num: "SDG 4",
+      title: "Quality Education",
+      detail:
+        "Every hour an exam cell spends re-typing roll numbers by hand is an hour not spent on teaching, mentoring, or academic work. Automating seating gives that time back to the people actually responsible for education quality.",
+    },
+    {
+      num: "SDG 9",
+      title: "Industry, Innovation & Infrastructure",
+      detail:
+        "Exam administration in Kerala has no shared digital infrastructure today — every institution reinvents the same manual process alone. A configurable, multi-tenant platform is exactly the kind of shared digital infrastructure this goal calls for.",
     },
   ],
   callout:
-    "Every prior approach optimizes seating for one fixed institution. None ask: what if any institution could configure itself into the same engine?",
-  refs:
-    "Springer '21 · AJERD '23 · IEEE '18 & '24 · oPESA · SmartSeat '24 · AI Review '24 — full citations in TEAM_ROLES.md",
+    "The goal isn't a seating algorithm for its own sake — it's freeing staff time and building the digital infrastructure that Kerala's exam system doesn't have yet.",
 };
 
-export const approach = {
-  eyebrow: "04 / Our Approach",
-  headline:
-    "We're not inventing a new algorithm. We're removing the assumption that there's only one institution.",
+export const feasibilityOverview = {
+  eyebrow: "08 / 17 · Feasibility Study",
+  headline: "Feasible today — technically and economically.",
   narrative: [
-    "We are not proposing a new allocation algorithm. We're proposing to remove the assumption, baked into every prior system and our own original prototype, that there's only ever one institution using it.",
+    "We evaluated feasibility the way our KTU report does: technical, economic, and operational.",
   ],
-  pairs: [
+  cards: [
     {
-      label: "Tenancy",
-      before: "Single college, hardcoded",
-      after: "Multi-tenant configuration",
+      title: "Technical",
+      detail:
+        "The core allocation algorithm is already built and running in production on Streamlit and Pandas — a mature, well-understood stack. The multi-tenant platform vision builds on Next.js and Python, both mature ecosystems with no unproven technology in the critical path.",
     },
     {
-      label: "Identity",
-      before: "One fixed ID regex",
-      after: "Per-institution ID pattern",
+      title: "Economic",
+      detail:
+        "Near-zero infrastructure cost at pilot scale: Vercel, Supabase, and Render/Fly.io free tiers comfortably cover a KTU project and early pilots, with an upgrade path that needs no re-architecture once paying customers appear.",
     },
     {
-      label: "Room layout",
-      before: "Fixed 45-seat hall",
-      after: "Configurable per room",
-    },
-    {
-      label: "Anti-malpractice",
-      before: "Hardcoded max-3 rule",
-      after: "Configurable constraint",
-    },
-    {
-      label: "State",
-      before: "Manual file hand-off",
-      after: "Persistent database",
+      title: "Operational",
+      detail:
+        "Low training burden — the upload-a-file, download-a-chart workflow mirrors what exam cells already do today. There's no new mental model to learn.",
     },
   ],
-  callout:
-    "The packing algorithm never needed to know whether grouping meant branch, division, or class-section. Not a rewrite — a platform hiding inside an already-correct algorithm.",
 };
 
-export const architecture = {
-  eyebrow: "05 / How It Works",
-  headline: "Four phases, same as the prototype already running at our college.",
+export const feasibilityComparison = {
+  eyebrow: "09 / 17 · Feasibility Study",
+  headline: "What changes, concretely.",
   narrative: [
-    "Concretely, here's how it runs — four phases already running in production in our current prototype, now driven by configuration instead of constants.",
+    "Same institution, same exam cycle — here's what the manual process costs today versus what SeatWise replaces it with.",
+  ],
+  comparison: {
+    beforeLabel: "Manual process today",
+    afterLabel: "With SeatWise",
+    rows: [
+      {
+        label: "Seating prep time",
+        before: "Hours per exam cycle, re-typed by hand",
+        after: "Minutes — upload, compile, generate",
+      },
+      {
+        label: "Adjacency / malpractice risk",
+        before: "Ad hoc, rarely enforced",
+        after: "Configurable anti-collusion constraint, every time",
+      },
+      {
+        label: "Digital record",
+        before: "None — no way to audit after the fact",
+        after: "Persistent seat record per student, per exam",
+      },
+      {
+        label: "Cost to run",
+        before: "Staff hours, every cycle, every institution",
+        after: "Free tier (Vercel + Supabase), same for every institution",
+      },
+    ],
+  },
+};
+
+export const feasibilityDeployment = {
+  eyebrow: "10 / 17 · Feasibility Study",
+  headline: "Nothing exotic — proven tools, free tier.",
+  narrative: [
+    "Exam seating is a studied constraint-satisfaction problem — genetic optimizers, graph-colouring, and platforms like oPESA and SmartSeat all exist — but every prior approach targets one fixed institution. None ask what happens if any institution can configure itself into the same engine.",
+  ],
+  deploymentLabel: "Deployment — free tier now:",
+  deploymentStack: ["Vercel", "Supabase · Postgres", "Render / Fly.io", "Free tier → paid, same stack"],
+};
+
+export const pipeline = {
+  eyebrow: "14 / 17 · The Process Pipeline",
+  headline: "Four phases, already running in production.",
+  narrative: [
+    "Concretely, here's how it runs — four phases already working in our current prototype, soon to be driven by configuration instead of hardcoded constants.",
   ],
   phases: [
     {
       num: "01",
       title: "Compile",
+      subtitle: "Data Compiler",
       detail: "Messy files → one roster",
       expanded:
-        "Takes messy roll-number files and produces one clean roster.",
+        "Regex-scans every messy Excel/CSV file teachers send in, extracts valid roll numbers, and compiles one clean master roster.",
     },
     {
       num: "02",
       title: "Pack",
+      subtitle: "Matrix Generator",
       detail: "Capacity + anti-adjacency",
       expanded:
-        "Greedy constraint packing — capacity and anti-adjacency rules enforced automatically.",
+        "Greedy bin-packing places student groups into rooms under hard capacity and max-groups-per-room anti-malpractice constraints.",
     },
     {
       num: "03",
       title: "Seat",
+      subtitle: "Bench Allocator",
       detail: "FIFO, column-first",
-      expanded: "FIFO, column-first bench assignment inside each room.",
+      expanded:
+        "FIFO, column-first physical seat assignment — Left, Middle, Right — inside every room, branch by branch.",
     },
     {
       num: "04",
       title: "Render",
-      detail: "Charts + digital record",
+      subtitle: "Printable Maps",
+      detail: "One clean chart, per room",
       expanded:
-        "Produces print-ready charts plus a persistent digital record.",
+        "Generates a print-ready HTML seating chart per room, one classroom per A4 page, ready to download and print.",
     },
   ],
-  demoCaption: "Simulated allocation, live",
-  stackLabel: "Stack — boring, proven, free-tier:",
-  stack: [
-    "Next.js",
-    "PostgreSQL · Supabase",
-    "Python engine",
-    "Row-Level Security",
-    "Vercel",
-  ],
-  stackNote:
-    "We picked this stack for being boring, proven, and free-tier friendly — not for novelty, because a KTU project and an early pilot both live or die on infrastructure cost.",
   dbNote:
     "Room + column + bench: one unique constraint. Double-booking becomes impossible, not just unlikely.",
 };
 
+export const techStackCurrent = {
+  eyebrow: "11 / 17 · System Architecture",
+  headline: "The stack actually running this pipeline today.",
+  narrative: [
+    "Not a future plan — this is the real, working stack the prototype runs on right now.",
+  ],
+  currentStackLabel: "Current prototype — live today:",
+  currentStack: [
+    { label: "Streamlit", caption: "Step-by-step UI" },
+    { label: "Pandas", caption: "Roster & matrix dataframe" },
+    { label: "openpyxl", caption: "Reads/writes exam-cell Excel files" },
+    { label: "re (regex)", caption: "Roll-number extraction" },
+    { label: "base64", caption: "Downloadable HTML encoding" },
+  ],
+};
+
+export const techStackDataflow = {
+  eyebrow: "12 / 17 · System Architecture",
+  headline: "How a spreadsheet becomes a seating chart.",
+  narrative: [
+    "The same stack, traced end to end — six hops from a messy upload to a printable chart.",
+  ],
+  dataFlow: [
+    "Teacher Excel/CSV uploads",
+    "Pandas dataframe",
+    "Regex-filtered roster",
+    "Greedy-packed matrix (openpyxl export)",
+    "FIFO-seated bench plan (openpyxl export)",
+    "HTML seating chart (base64-encoded download)",
+  ],
+};
+
+export const techStackFuture = {
+  eyebrow: "13 / 17 · System Architecture",
+  headline: "Where this is headed — the multi-tenant platform.",
+  narrative: [
+    "Same allocation logic, ported behind a proper multi-tenant web app once we move off Streamlit's single-session model.",
+  ],
+  architecture: [
+    {
+      layer: "Frontend",
+      choice: "Next.js + Tailwind CSS",
+      why: "Huge ecosystem — admin dashboards and public pages in one codebase.",
+    },
+    {
+      layer: "Backend",
+      choice: "Next.js API routes + Python engine",
+      why: "Keeps the tested allocation logic in Python, called as a service.",
+    },
+    {
+      layer: "Database",
+      choice: "PostgreSQL (Supabase / Neon)",
+      why: "Relational model fits Institution → Room → Exam → Student directly.",
+    },
+    {
+      layer: "Auth",
+      choice: "Supabase Auth / NextAuth.js",
+      why: "Avoid hand-rolling auth; free at this scale.",
+    },
+    {
+      layer: "Hosting",
+      choice: "Vercel + Supabase + Render/Fly.io",
+      why: "Free tiers now, upgrade path later with no re-architecture.",
+    },
+  ],
+  futureStackNote: "Boring, proven, free-tier-friendly choices, not novelty for its own sake.",
+};
+
+export const demo = {
+  eyebrow: "15 / 17 · Live Outputs & Demo",
+  headline: "From a jumbled spreadsheet to a printable seating chart.",
+  narrative: [
+    "This is what the Data Compiler and Printable Maps phases actually turn one into the other.",
+  ],
+  beforeLabel: "Before — messy Excel/CSV input",
+  beforeCaption: "No headers, no structure, one file per teacher.",
+  beforeImage: "/images/demo/before.png",
+  afterLabel: "After — printable seating chart",
+  afterCaption: "One clean, print-ready A4 chart per room.",
+  afterImage: "/images/demo/after.png",
+  disclaimer: "Illustrative mockup — not a literal screenshot. Drop real screenshots into public/images/demo/ to replace it.",
+};
+
 export const impact = {
-  eyebrow: "06 / Social Relevance",
-  headline:
-    "The algorithm is the core. Making it free for schools with no exam controller is the point.",
+  eyebrow: "16 / 17 · Future Plans & Social Impact",
+  headline: "The algorithm is the core. Free access is the point.",
   narrative: [
     "The allocation algorithm is the technical core. But the reason we think it's worth building at Kerala scale is what it does for institutions that today have no formal tooling at all.",
   ],
@@ -264,15 +367,13 @@ export const impact = {
     {
       title: "Students",
       description: "Fewer risks, transparent record",
-      detail:
-        "Fewer malpractice opportunities and a transparent seat record that reduces disputes after the fact.",
+      detail: "Fewer malpractice opportunities and a transparent seat record that reduces disputes after the fact.",
       variant: "default" as const,
     },
     {
       title: "Exam-cell staff",
       description: "Hours saved, every cycle",
-      detail:
-        "Hours of manual compilation eliminated every cycle.",
+      detail: "Hours of manual compilation eliminated every cycle.",
       variant: "default" as const,
     },
     {
@@ -293,12 +394,7 @@ export const impact = {
 };
 
 export const roadmap = {
-  eyebrow: "07 / Roadmap",
-  headline:
-    "We know exactly what we're building this semester — and what we're deliberately not.",
-  narrative: [
-    "We've deliberately split this into three phases, and we want to be upfront that we know exactly where the line is.",
-  ],
+  headline: "From KTU project to a free SaaS platform for every institution in Kerala.",
   phases: [
     {
       badge: "A",
@@ -311,62 +407,22 @@ export const roadmap = {
       badge: "B",
       title: "Real Pilots",
       timeframe: "Next 2–6 months",
-      detail:
-        "Two to three institutions, ideally one school and one college, using it for an actual exam cycle.",
+      detail: "Two to three institutions, ideally one school and one college, using it for an actual exam cycle.",
     },
     {
       badge: "C",
-      title: "Startup",
+      title: "Free SaaS Platform",
       timeframe: "Registered company",
       detail:
-        "Once Phase B produces real, retained usage evidence — a registered company with paying or sponsored customers.",
+        "A freemium, cloud-hosted SaaS: free for small institutions forever, paid tiers for larger colleges funding continued development.",
     },
   ],
-  deferredLabel: "Deferred on purpose, not forgotten",
-  deferred: [
-    { label: "Offline mode", reason: "Requires sync architecture — Phase B+" },
-    { label: "ERP integration", reason: "Needs pilot data first — Phase B" },
-    { label: "Native app", reason: "Web-first MVP covers exam cells — Phase C" },
-    { label: "AI detection", reason: "Out of scope for seating allocation — Phase C" },
-    { label: "Invigilator duty", reason: "Separate constraint problem — Phase B" },
-    { label: "Notifications", reason: "Needs stable multi-tenant core — Phase B" },
-  ],
+  buildNote:
+    "We built this using agentic AI pair-programming throughout our development workflow — several commits in this repository are co-authored by an AI coding agent, not just written with autocomplete.",
 };
 
-export const teamAsk = {
-  eyebrow: "08 / The Ask",
-  headline: "This is a zeroth review — pressure-test the plan, not a demo.",
-  narrative: [
-    "This review is about validating the product plan before the full MVP build. The portfolio presentation is complete; the semester work is the multi-tenant product itself.",
-  ],
-  roles: [
-    { member: "Presentation lead", owns: "Overall narrative; opens and closes." },
-    { member: "Research lead", owns: "Problem framing and field research." },
-    { member: "Design lead", owns: "Prior art and technical solution design." },
-    { member: "Roadmap lead", owns: "Architecture, social impact, and scope." },
-  ],
-  asks: [
-    {
-      short: "Problem framing?",
-      full: "Is Kerala-wide administrative burden the right scale, or should we narrow it?",
-    },
-    {
-      short: "Scope realistic?",
-      full: "Is the Core MVP list realistic for one semester with four students?",
-    },
-    {
-      short: "Stack sanity-check",
-      full: "A sanity check on the stack choice before we commit real weeks to it.",
-    },
-    {
-      short: "Pilot guidance",
-      full: "What should a credible second-institution pilot look like for the report?",
-    },
-  ],
-};
-
-export const closing = {
-  eyebrow: "09 / Closing",
+export const conclusion = {
+  eyebrow: "17 / 17 · Conclusion & Q/A",
   headline: "One platform. Every exam hall in Kerala. Starting with ours.",
   lede:
     "The core algorithm already works — in production at our own college today. We're proposing the discipline to make it belong to every institution that needs it.",
@@ -386,4 +442,10 @@ export const closing = {
     },
   ],
   thanks: "Thank you — happy to take questions.",
+  promptChips: [
+    { short: "Problem framing?", full: "Is Kerala-wide administrative burden the right scale, or should we narrow it?" },
+    { short: "Scope realistic?", full: "Is the Core MVP list realistic for one semester with four students?" },
+    { short: "Stack sanity-check", full: "A sanity check on the stack choice before we commit real weeks to it." },
+    { short: "Pilot guidance", full: "What should a credible second-institution pilot look like for the report?" },
+  ],
 };

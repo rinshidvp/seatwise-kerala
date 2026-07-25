@@ -1,0 +1,91 @@
+import { GraduationCap, Users } from "lucide-react";
+import { title } from "@/content/sections";
+import { Slide } from "@/components/layout/Slide";
+import { ParallaxLayer } from "@/components/motion/ParallaxLayer";
+import { Reveal } from "@/components/motion/Reveal";
+import { Card } from "@/components/ui/Card";
+import { DeskGrid } from "@/components/ui/DeskGrid";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+
+export function TitleSlide() {
+  return (
+    <Slide id="title" ariaLabel="Title">
+      <Reveal>
+        <Eyebrow>{title.eyebrow}</Eyebrow>
+      </Reveal>
+      <Reveal delay={0.05}>
+        <h1 className="display-xl text-foreground">{title.topic}</h1>
+      </Reveal>
+      <Reveal delay={0.1}>
+        <p className="lede mt-3">{title.tagline}</p>
+      </Reveal>
+      <Reveal delay={0.14}>
+        <p className="mt-4 inline-block rounded-full border border-line px-4 py-1.5 text-[0.85rem] font-medium text-foreground-dim">
+          {title.subtitle}
+        </p>
+      </Reveal>
+
+      <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1fr_0.85fr] lg:gap-8">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Reveal delay={0.18}>
+            <Card className="h-full p-6">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                <Users size={18} strokeWidth={1.8} />
+              </div>
+              <p className="mt-3 text-[0.8rem] font-semibold uppercase tracking-wide text-foreground-faint">
+                Team
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                {title.rollNumbers.map((roll, i) => (
+                  <div key={roll}>
+                    <div className="text-[0.7rem] font-semibold uppercase tracking-wide text-foreground-faint">
+                      Speaker {i + 1}
+                    </div>
+                    <div className="mt-0.5 text-[0.95rem] font-bold text-foreground">{roll}</div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </Reveal>
+          <Reveal delay={0.22}>
+            <Card className="h-full p-6">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                <GraduationCap size={18} strokeWidth={1.8} />
+              </div>
+              <p className="mt-3 text-[0.8rem] font-semibold uppercase tracking-wide text-foreground-faint">
+                Guided by
+              </p>
+              <div className="mt-3 space-y-3">
+                <div>
+                  <div className="text-[0.7rem] font-semibold uppercase tracking-wide text-foreground-faint">
+                    Guide
+                  </div>
+                  <div className="mt-0.5 text-[0.95rem] font-bold text-foreground">{title.guideName}</div>
+                </div>
+                <div>
+                  <div className="text-[0.7rem] font-semibold uppercase tracking-wide text-foreground-faint">
+                    Department
+                  </div>
+                  <div className="mt-0.5 text-[0.95rem] font-bold text-foreground">{title.department}</div>
+                </div>
+                <div>
+                  <div className="text-[0.7rem] font-semibold uppercase tracking-wide text-foreground-faint">
+                    College
+                  </div>
+                  <div className="mt-0.5 text-[0.95rem] font-bold text-foreground">{title.collegeName}</div>
+                </div>
+              </div>
+            </Card>
+          </Reveal>
+        </div>
+        <ParallaxLayer offset={24}>
+          <Reveal delay={0.16}>
+            <Card className="rounded-3xl p-8">
+              <DeskGrid caption={title.deskCaption} />
+            </Card>
+          </Reveal>
+        </ParallaxLayer>
+      </div>
+    </Slide>
+  );
+}

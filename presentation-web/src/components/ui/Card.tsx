@@ -9,7 +9,7 @@ type CardProps = {
 export function Card({ children, className = "", highlight = false }: CardProps) {
   return (
     <div
-      className={`card-surface rounded-xl ${highlight ? "border-accent/25 bg-gradient-to-br from-[#fff8e6] to-[#fbecc4]" : ""} ${className}`}
+      className={`card-surface rounded-2xl ${highlight ? "border-accent/25 bg-accent/5" : ""} ${className}`}
     >
       {children}
     </div>

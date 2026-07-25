@@ -19,7 +19,7 @@ export function BarChart({ items }: BarChartProps) {
   const reduced = useReducedMotion();
 
   return (
-    <div ref={ref} className="mt-4 flex flex-col gap-3.5">
+    <div ref={ref} className="mt-4 flex flex-col gap-3">
       {items.map((item) => (
         <div key={item.label} className="grid grid-cols-[1fr_auto] gap-1">
           <span className="text-[0.98rem] font-semibold text-paper-ink-dim">

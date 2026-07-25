@@ -1,14 +1,21 @@
 export const navigation = [
-  { id: "opening", label: "Opening" },
-  { id: "problem", label: "Problem" },
-  { id: "survey", label: "Ground Reality" },
-  { id: "literature", label: "Literature" },
-  { id: "approach", label: "Our Approach" },
-  { id: "architecture", label: "How It Works" },
-  { id: "impact", label: "Impact" },
-  { id: "roadmap", label: "Roadmap" },
-  { id: "team-ask", label: "Team & Ask" },
-  { id: "closing", label: "Closing" },
+  { id: "title", label: "Title" },
+  { id: "team", label: "Meet the Team" },
+  { id: "introduction", label: "Introduction" },
+  { id: "motivation", label: "Motivation & Survey" },
+  { id: "problem", label: "Problem Statement" },
+  { id: "objectives", label: "Objectives" },
+  { id: "sdg", label: "SDG" },
+  { id: "feasibility-overview", label: "Feasibility — Overview" },
+  { id: "feasibility-comparison", label: "Feasibility — Comparison" },
+  { id: "feasibility-deployment", label: "Feasibility — Deployment" },
+  { id: "techstack-current", label: "Architecture — Stack" },
+  { id: "techstack-dataflow", label: "Architecture — Data Flow" },
+  { id: "techstack-future", label: "Architecture — Future Platform" },
+  { id: "pipeline", label: "Process Pipeline" },
+  { id: "demo", label: "Live Demo" },
+  { id: "future", label: "Future & Impact" },
+  { id: "conclusion", label: "Conclusion & Q/A" },
 ] as const;
 
-export type SectionId = (typeof navigation)[number]["id"];
+export type SlideId = (typeof navigation)[number]["id"];

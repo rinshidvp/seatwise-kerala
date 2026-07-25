@@ -4,7 +4,11 @@ const DESK_PATTERN = [
   "c", "y", "d", "m",
 ] as const;
 
-export function DeskGrid() {
+type DeskGridProps = {
+  caption: string;
+};
+
+export function DeskGrid({ caption }: DeskGridProps) {
   return (
     <figure>
       <div className="grid grid-cols-4 gap-2">
@@ -12,8 +16,8 @@ export function DeskGrid() {
           <div key={i} className={`desk desk-${type}`} />
         ))}
       </div>
-      <figcaption className="mt-3 font-mono text-[0.85rem] font-bold uppercase tracking-wide text-paper-ink-dim">
-        No two neighbours alike
+      <figcaption className="mt-3 text-[0.85rem] font-semibold uppercase tracking-wide text-paper-ink-dim">
+        {caption}
       </figcaption>
     </figure>
   );
