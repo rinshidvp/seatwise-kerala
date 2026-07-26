@@ -8,6 +8,8 @@ export const title = {
   department: "[Department]",
   collegeName: "[College Name]",
   deskCaption: "No two neighbours alike",
+  heroImage: "/images/hero/exam-hall.png",
+  heroCaption: "Invigilated, orderly, on time",
 };
 
 export const team = {
@@ -355,6 +357,9 @@ export const demo = {
   afterCaption: "One clean, print-ready A4 chart per room.",
   afterImage: "/images/demo/after.png",
   disclaimer: "Illustrative mockup — not a literal screenshot. Drop real screenshots into public/images/demo/ to replace it.",
+  glassConceptLabel: "Concept — reimagining the interface",
+  glassConceptCaption:
+    "A glassmorphic take on the SeatWise hall dashboard. Mock data, not a live feature — click a filled or flagged seat to see it in action.",
 };
 
 export const impact = {

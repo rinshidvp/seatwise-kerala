@@ -4,6 +4,15 @@ Drop real images in here — the deck already has placeholder UI that renders a 
 "image coming soon" state until a file exists at the expected path, so nothing breaks
 in the meantime.
 
+## `hero/`
+
+Used by the Title slide (`TitleSlide.tsx`).
+
+- `exam-hall.jpg` — the hero image next to the title/team cards. Portrait-ish, ~4:5
+  aspect ratio, compressed to under ~300KB. See the presentation plan / chat history for
+  an AI image-generation prompt (male invigilator + students writing an exam, calm and
+  orderly, matching the deck's clean white/orange editorial look).
+
 ## `demo/`
 
 Used by the Live Demo slide (`LiveDemoSlide.tsx`).

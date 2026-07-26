@@ -4,6 +4,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ImageFrame } from "@/components/ui/ImageFrame";
+import { GlassDemoPreview } from "@/components/glass/GlassDemoPreview";
 import { ArrowRight } from "lucide-react";
 
 export function LiveDemoSlide() {
@@ -47,7 +48,22 @@ export function LiveDemoSlide() {
         </Reveal>
       </div>
 
-      <Reveal delay={0.3}>
+      <Reveal delay={0.28}>
+        <p className="mt-10 font-mono text-[0.8rem] font-bold uppercase tracking-wide text-accent">
+          {demo.glassConceptLabel}
+        </p>
+        <p className="mt-2 max-w-[62ch] text-[0.95rem] leading-relaxed text-foreground-dim">
+          {demo.glassConceptCaption}
+        </p>
+      </Reveal>
+
+      <Reveal delay={0.34}>
+        <div className="mt-4">
+          <GlassDemoPreview />
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.4}>
         <p className="mt-6 font-mono text-[0.8rem] font-semibold uppercase tracking-wide text-foreground-faint">
           {demo.disclaimer}
         </p>

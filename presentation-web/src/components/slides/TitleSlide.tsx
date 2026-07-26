@@ -4,8 +4,8 @@ import { Slide } from "@/components/layout/Slide";
 import { ParallaxLayer } from "@/components/motion/ParallaxLayer";
 import { Reveal } from "@/components/motion/Reveal";
 import { Card } from "@/components/ui/Card";
-import { DeskGrid } from "@/components/ui/DeskGrid";
 import { Eyebrow } from "@/components/ui/Eyebrow";
+import { ImageFrame } from "@/components/ui/ImageFrame";
 
 export function TitleSlide() {
   return (
@@ -80,9 +80,23 @@ export function TitleSlide() {
         </div>
         <ParallaxLayer offset={24}>
           <Reveal delay={0.16}>
-            <Card className="rounded-3xl p-8">
-              <DeskGrid caption={title.deskCaption} />
-            </Card>
+            <div className="relative isolate">
+              <div
+                aria-hidden
+                className="absolute -inset-3 -z-10 scale-105 rounded-[2rem] bg-cover bg-center opacity-60 blur-2xl"
+                style={{ backgroundImage: `url(${title.heroImage})` }}
+              />
+              <Card className="rounded-3xl p-4">
+                <ImageFrame
+                  src={title.heroImage}
+                  alt="A teacher invigilating students writing an exam in an orderly seating arrangement"
+                  caption={title.heroCaption}
+                  aspectRatio="5 / 4"
+                  imageClassName="object-[center_20%]"
+                  className="[&_figcaption]:text-center"
+                />
+              </Card>
+            </div>
           </Reveal>
         </ParallaxLayer>
       </div>

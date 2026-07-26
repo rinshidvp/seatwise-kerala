@@ -10,9 +10,17 @@ type ImageFrameProps = {
   caption?: string;
   aspectRatio?: string;
   className?: string;
+  imageClassName?: string;
 };
 
-export function ImageFrame({ src, alt, caption, aspectRatio = "4 / 3", className = "" }: ImageFrameProps) {
+export function ImageFrame({
+  src,
+  alt,
+  caption,
+  aspectRatio = "4 / 3",
+  className = "",
+  imageClassName = "",
+}: ImageFrameProps) {
   const [errored, setErrored] = useState(false);
   const showImage = Boolean(src) && !errored;
 
@@ -28,7 +36,7 @@ export function ImageFrame({ src, alt, caption, aspectRatio = "4 / 3", className
             alt={alt}
             fill
             sizes="(min-width: 1024px) 40vw, 90vw"
-            className="object-cover"
+            className={`object-cover ${imageClassName}`}
             onError={() => setErrored(true)}
           />
         ) : (

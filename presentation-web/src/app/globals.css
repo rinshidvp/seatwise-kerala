@@ -186,33 +186,3 @@ body {
   background: #8b5cf6;
 }
 
-.desk-y::before {
-  background: var(--color-accent);
-}
-.desk-m::before {
-  background: #9ca3af;
-}
-.desk-c::before {
-  background: #d1d5db;
-}
-.desk-d::before {
-  background: #e5e7eb;
-}
-
-.desk {
-  aspect-ratio: 1;
-  border-radius: 6px;
-  background: rgba(17, 24, 39, 0.05);
-  position: relative;
-}
-
-.desk::before {
-  content: "";
-  position: absolute;
-  top: 14%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 36%;
-  height: 36%;
-  border-radius: 3px;
-}

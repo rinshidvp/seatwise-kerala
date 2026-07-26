@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
 
 type RevealProps = {
@@ -35,14 +35,14 @@ export function Reveal({
   );
 }
 
-export const staggerContainer = {
+export const staggerContainer: Variants = {
   hidden: {},
   show: {
     transition: { staggerChildren: 0.08 },
   },
 };
 
-export const staggerItem = {
+export const staggerItem: Variants = {
   hidden: { opacity: 0, y: 20 },
   show: {
     opacity: 1,
