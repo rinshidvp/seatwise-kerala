@@ -39,7 +39,7 @@ export const speakers = [
   },
   {
     id: "s5",
-    name: "Mohammed Nafih",
+    name: "Mohammed Nafih P",
     role: "Solution & Algorithm Lead",
     initials: "MN",
     focus: "The process pipeline and live demo.",
@@ -60,9 +60,10 @@ export const slideMeta: Record<SlideId, SlideMeta> = {
   team: { speaker: "s1" },
   introduction: { speaker: "s1", handoff: "Passing to Rehandeep for Ground Reality & Research." },
   motivation: { speaker: "s2" },
+  "survey-evidence": { speaker: "s2" },
   problem: { speaker: "s2" },
   objectives: { speaker: "s2" },
-  sdg: { speaker: "s2", handoff: "Passing to Nirmal for Feasibility & Business Strategy." },
+  sdg: { speaker: "s5", handoff: "Passing to Nirmal for Feasibility & Business Strategy." },
   "feasibility-overview": { speaker: "s3" },
   "feasibility-comparison": { speaker: "s3" },
   "feasibility-deployment": { speaker: "s3", handoff: "Passing to Athil for System Architecture." },
@@ -71,8 +72,10 @@ export const slideMeta: Record<SlideId, SlideMeta> = {
   "techstack-future": { speaker: "s4", handoff: "Passing to Nafih for the Process Pipeline." },
   pipeline: { speaker: "s5" },
   demo: { speaker: "s5", handoff: "Passing to Rinshid for Future Vision & Conclusion." },
+  impact: { speaker: "s1" },
   future: { speaker: "s1" },
   conclusion: { speaker: "s1" },
+  thankyou: { speaker: "s1" },
 };
 
 export function getSpeaker(id: SpeakerId) {

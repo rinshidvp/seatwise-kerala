@@ -17,14 +17,13 @@ Used by the Title slide (`TitleSlide.tsx`).
 
 Used by the Live Demo slide (`LiveDemoSlide.tsx`).
 
-- `before.png` — screenshot of a messy, unheadered Excel/CSV roster (the Data Compiler's input).
-  Use anonymized/fake roll numbers, not real student data.
-- `after.png` — screenshot of one room's generated printable seating chart (the Printable Maps
-  output).
+- `before.jpg` — photo of a messy, unheadered Excel/CSV roster workflow (the Data Compiler's
+  input), anonymized/fake roll numbers only.
+- `after.jpg` — photo/mockup of a clean, generated printable seating chart (the Printable
+  Maps output).
 
-Recommended: ~4:3 or 16:10 aspect ratio, compressed to under ~200KB each (try squoosh.app).
-Once both files exist, remove the "Illustrative mockup" disclaimer in
-`src/content/sections.ts` (`demo.disclaimer`).
+Recommended: ~16:9 aspect ratio (matches `ImageFrame`'s `aspectRatio="16 / 9"` on this
+slide), compressed to under ~200KB each (try squoosh.app).
 
 ## `team/`
 
@@ -36,6 +35,17 @@ Used by `TeamSlide.tsx`.
 - Individual speaker headshots are optional and not currently used: if added later, one photo
   per speaker with filename matching the speaker `id` in `src/content/speakers.ts` (e.g.
   `s1.jpg`, `s2.jpg`, ...), square, at least 200x200px.
+
+## `survey/`
+
+Used by the Survey Evidence slide (`SurveyEvidenceSlide.tsx`).
+
+- `photo-1.jpg` … `photo-4.jpg` — the 4 real photos from actually running the field survey
+  (students/staff filling it out, in-person conversations, etc.). Shown in a 2×2 grid, so a
+  consistent aspect ratio (~4:3) keeps the grid even. Compress each under ~300KB (try
+  squoosh.app). Once dropped in, update each photo's `caption` in `src/content/sections.ts`
+  (`surveyEvidence.photos`) to describe what it actually shows, and fill in the `TODO` stat
+  values/narrative in the same block with the real response count and percentages.
 
 ## `decorative/`
 

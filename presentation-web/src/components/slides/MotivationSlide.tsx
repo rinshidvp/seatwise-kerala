@@ -60,7 +60,7 @@ export function MotivationSlide() {
               {motivation.earlySignal.title}
             </h3>
             <BarChart items={motivation.earlySignal.bars} />
-            <span className="mt-4 inline-block rounded-md border border-risk/30 bg-risk/10 px-2.5 py-1 font-mono text-[0.75rem] font-bold uppercase tracking-wide text-risk-ink">
+            <span className="mt-4 inline-block rounded-md border border-positive/30 bg-positive/10 px-2.5 py-1 font-mono text-[0.75rem] font-bold uppercase tracking-wide text-positive-ink">
               {motivation.earlySignal.disclaimer}
             </span>
           </Card>

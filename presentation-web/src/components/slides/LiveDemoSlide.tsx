@@ -30,7 +30,11 @@ export function LiveDemoSlide() {
             <p className="mb-3 font-mono text-[0.85rem] font-bold uppercase tracking-wide text-risk-ink">
               {demo.beforeLabel}
             </p>
-            <ImageFrame src={demo.beforeImage} alt="Messy, unheadered Excel roster input" />
+            <ImageFrame
+              src={demo.beforeImage}
+              alt="Messy, unheadered Excel roster input"
+              aspectRatio="16 / 9"
+            />
             <p className="mt-3 text-[0.85rem] text-paper-ink-dim">{demo.beforeCaption}</p>
           </Card>
         </Reveal>
@@ -42,7 +46,11 @@ export function LiveDemoSlide() {
             <p className="mb-3 font-mono text-[0.85rem] font-bold uppercase tracking-wide text-positive-ink">
               {demo.afterLabel}
             </p>
-            <ImageFrame src={demo.afterImage} alt="Printable seating chart output" />
+            <ImageFrame
+              src={demo.afterImage}
+              alt="Printable seating chart output"
+              aspectRatio="16 / 9"
+            />
             <p className="mt-3 text-[0.85rem] text-paper-ink-dim">{demo.afterCaption}</p>
           </Card>
         </Reveal>
@@ -61,12 +69,6 @@ export function LiveDemoSlide() {
         <div className="mt-4">
           <GlassDemoPreview />
         </div>
-      </Reveal>
-
-      <Reveal delay={0.4}>
-        <p className="mt-6 font-mono text-[0.8rem] font-semibold uppercase tracking-wide text-foreground-faint">
-          {demo.disclaimer}
-        </p>
       </Reveal>
     </Slide>
   );
