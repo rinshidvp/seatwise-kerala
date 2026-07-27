@@ -10,6 +10,26 @@ if 'student_data' not in st.session_state:
     st.session_state.student_data = pd.DataFrame(columns=["Department", "Division", "Subject", "Count"])
 
 st.sidebar.header("1. Add Student Data")
+st.sidebar.markdown("""
+<style>
+div[data-baseweb="tab-list"] {
+    align-items: center;
+    gap: 4px;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"] {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    white-space: nowrap;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"] p {
+    margin: 0;
+    line-height: 1;
+}
+</style>
+""", unsafe_allow_html=True)
 tab1, tab2 = st.sidebar.tabs(["Bulk Upload 📁", "Manual Entry ✍️"])
 
 with tab1:

@@ -1,5 +1,6 @@
 import { GraduationCap, Users } from "lucide-react";
 import { title } from "@/content/sections";
+import { speakers } from "@/content/speakers";
 import { Slide } from "@/components/layout/Slide";
 import { ParallaxLayer } from "@/components/motion/ParallaxLayer";
 import { Reveal } from "@/components/motion/Reveal";
@@ -36,12 +37,12 @@ export function TitleSlide() {
                 Team
               </p>
               <div className="mt-3 grid grid-cols-2 gap-3">
-                {title.rollNumbers.map((roll, i) => (
-                  <div key={roll}>
+                {speakers.map((speaker) => (
+                  <div key={speaker.id}>
                     <div className="text-[0.7rem] font-semibold uppercase tracking-wide text-foreground-faint">
-                      Speaker {i + 1}
+                      {speaker.name}
                     </div>
-                    <div className="mt-0.5 text-[0.95rem] font-bold text-foreground">{roll}</div>
+                    <div className="mt-0.5 text-[0.95rem] font-bold text-foreground">{speaker.roll}</div>
                   </div>
                 ))}
               </div>
