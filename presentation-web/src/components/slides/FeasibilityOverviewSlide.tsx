@@ -24,9 +24,16 @@ export function FeasibilityOverviewSlide() {
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {feasibilityOverview.cards.map((card, i) => (
           <Reveal key={card.title} delay={0.14 + i * 0.06}>
-            <Card className="flex flex-col gap-2 p-5">
+            <Card className="flex flex-col gap-3 p-5">
               <h3 className="text-[1.05rem] font-extrabold text-paper-ink">{card.title}</h3>
-              <p className="text-[0.95rem] leading-snug text-paper-ink-dim">{card.detail}</p>
+              <ul className="flex flex-col gap-2">
+                {card.points.map((point) => (
+                  <li key={point} className="flex items-start gap-2.5 text-[0.95rem] leading-snug text-paper-ink-dim">
+                    <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-accent-ink" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
             </Card>
           </Reveal>
         ))}

@@ -1,6 +1,6 @@
 # SeatWise — Minimal Multi-Institution Prototype
 
-This is the real product, ported from the working single-college prototype
+This is the real product, ported from the single-college prototype
 ([exam-seating-tkm](https://github.com/muhammedrinshidvpr-coder/exam-seating-tkm))
 and made config-driven instead of hardcoded to one college, as a minimal proof
 of the generalization claim for the KTU zeroth presentation.

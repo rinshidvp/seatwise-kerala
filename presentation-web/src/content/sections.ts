@@ -4,7 +4,7 @@ export const title = {
   tagline: "An Automated Exam Seating Allocator",
   subtitle: "KTU Zeroth Review Presentation · Socially Relevant Project",
   guideName: "Aneesh G Nath",
-  department: "Computer Science and Business Systems – B Batch, 3rd Semester",
+  department: "Computer Science – B Batch, 3rd Semester",
   collegeName: "TKM College of Engineering",
   deskCaption: "No two neighbours alike",
   heroImage: "/images/hero/exam-hall.png",
@@ -25,10 +25,13 @@ export const introduction = {
     "Every exam hall in Kerala, every cycle, is not.",
   ],
   lede:
-    "Generalizing a seating-allocation tool already running a real college exam cell into a platform any school, polytechnic or university in Kerala can use.",
-  narrative: [
-    "We already have a working prototype — not a concept, but a tool in production today at our college, automating exam seating for a real exam cell.",
-    "What we're proposing this semester is to take that single-college tool and generalize it into a platform that any school, polytechnic, or university in Kerala could configure and use.",
+    "Generalizing a single-college seating-allocation prototype into a platform any school, polytechnic or university in Kerala can use.",
+  points: [
+    "A seating-allocation prototype already exists — real code, not just a concept.",
+    "Some phases run end-to-end; others are still in progress.",
+    "Not yet deployed for a live exam cycle.",
+    "This semester's proposal: generalize it from one college into a configurable platform.",
+    "Any school, polytechnic, or university in Kerala could set it up and use it.",
   ],
   meta: "17 slides · KTU Zeroth Review",
   visual: "/images/decorative/teacher-before-after.png",
@@ -171,18 +174,27 @@ export const feasibilityOverview = {
   cards: [
     {
       title: "Technical",
-      detail:
-        "The core allocation algorithm is already built and running in production on Streamlit and Pandas — a mature, well-understood stack. The multi-tenant platform vision builds on Next.js and Python, both mature ecosystems with no unproven technology in the critical path.",
+      points: [
+        "Core allocation algorithm partly implemented as a prototype on Streamlit + Pandas — a mature, well-understood stack.",
+        "Multi-tenant platform vision builds on Next.js and Python, both mature ecosystems.",
+        "No unproven technology sits in the critical path.",
+      ],
     },
     {
       title: "Economic",
-      detail:
-        "Near-zero infrastructure cost at pilot scale: Vercel, Supabase, and Render/Fly.io free tiers comfortably cover a KTU project and early pilots, with an upgrade path that needs no re-architecture once paying customers appear.",
+      points: [
+        "Near-zero infrastructure cost at pilot scale.",
+        "Vercel, Supabase, and Render/Fly.io free tiers comfortably cover a KTU project and early pilots.",
+        "Upgrade path needs no re-architecture once paying customers appear.",
+      ],
     },
     {
       title: "Operational",
-      detail:
-        "Low training burden — the upload-a-file, download-a-chart workflow mirrors what exam cells already do today. There's no new mental model to learn.",
+      points: [
+        "Low training burden — an upload-a-file, download-a-chart workflow.",
+        "Mirrors what exam cells already do today.",
+        "No new mental model to learn.",
+      ],
     },
   ],
 };
@@ -233,9 +245,9 @@ export const feasibilityDeployment = {
 
 export const pipeline = {
   eyebrow: "14 / 17 · The Process Pipeline",
-  headline: "Four phases, already running in production.",
+  headline: "Four phases, prototype in progress.",
   narrative: [
-    "Concretely, here's how it runs — four phases already working in our current prototype, soon to be driven by configuration instead of hardcoded constants.",
+    "Concretely, here's how it's meant to run — four phases we're building as a prototype, some already working end-to-end, others still in progress, soon to be driven by configuration instead of hardcoded constants.",
   ],
   phases: [
     {
@@ -279,9 +291,9 @@ export const techStackCurrent = {
   eyebrow: "11 / 17 · System Architecture",
   headline: "The stack actually running this pipeline today.",
   narrative: [
-    "Not a future plan — this is the real, working stack the prototype runs on right now.",
+    "Not a future plan — this is the real stack our in-progress prototype is built on.",
   ],
-  currentStackLabel: "Current prototype — live today:",
+  currentStackLabel: "Current prototype — in development:",
   currentStack: [
     { label: "Streamlit", caption: "Step-by-step UI" },
     { label: "Pandas", caption: "Roster & matrix dataframe" },
@@ -429,13 +441,13 @@ export const conclusion = {
   eyebrow: "17 / 17 · Conclusion & Q/A",
   headline: "One platform. Every exam hall in Kerala. Starting with ours.",
   lede:
-    "The core algorithm already works — in production at our own college today. We're proposing the discipline to make it belong to every institution that needs it.",
+    "The core algorithm is already partly built and tested — not yet in production at our own college. We're proposing the discipline to make it belong to every institution that needs it.",
   narrative: [
-    "What we're proposing isn't a leap of faith on the technology. It's the discipline to make something that already works belong to every institution that needs it, not just the one it happened to be built for first.",
+    "What we're proposing isn't a leap of faith on the technology. It's the discipline to finish and generalize something we've already started building, so it belongs to every institution that needs it, not just the one it happened to be built for first.",
   ],
   links: [
     {
-      label: "Prototype in production",
+      label: "Prototype (in progress)",
       href: "https://github.com/muhammedrinshidvpr-coder/exam-seating-tkm",
       text: "github.com/muhammedrinshidvpr-coder/exam-seating-tkm",
     },

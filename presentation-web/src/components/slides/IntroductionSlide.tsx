@@ -22,13 +22,19 @@ export function IntroductionSlide() {
           <Reveal delay={0.1}>
             <p className="lede mt-6">{introduction.lede}</p>
           </Reveal>
-          {introduction.narrative.map((para, i) => (
-            <Reveal key={para} delay={0.15 + i * 0.05}>
-              <p className="mt-4 max-w-[62ch] text-[1.02rem] leading-relaxed text-foreground-dim">
-                {para}
-              </p>
-            </Reveal>
-          ))}
+          <Reveal delay={0.15}>
+            <ul className="mt-5 flex max-w-[62ch] flex-col gap-2.5">
+              {introduction.points.map((point) => (
+                <li
+                  key={point}
+                  className="flex items-start gap-2.5 text-[1.02rem] leading-relaxed text-foreground-dim"
+                >
+                  <span className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-accent-ink" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
           <Reveal delay={0.25}>
             <p className="mt-6 font-mono text-[0.9rem] tracking-wide text-foreground-faint">
               {introduction.meta}

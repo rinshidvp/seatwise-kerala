@@ -1,8 +1,8 @@
 # SeatWise Kerala (working name)
 
 A multi-tenant exam seating allocation platform for schools, polytechnics, colleges, and
-universities in Kerala — generalized from a working single-college prototype into a
-configurable platform any institution can use.
+universities in Kerala — generalized from a single-college prototype into a configurable
+platform any institution can use.
 
 This is the KTU "socially relevant project" build, developed by a 4-member team, and the base
 for a possible post-graduation startup.
@@ -10,7 +10,7 @@ for a possible post-graduation startup.
 ## Origin
 
 This project generalizes the [Smart Exam Seating Allocator](https://github.com/muhammedrinshidvpr-coder/exam-seating-tkm)
-(Streamlit prototype, in production use at TKM College) into a configurable, multi-institution
+(a Streamlit prototype, not yet in production use) into a configurable, multi-institution
 platform. See that repo for the original single-college implementation this one is built from.
 
 ## Planning

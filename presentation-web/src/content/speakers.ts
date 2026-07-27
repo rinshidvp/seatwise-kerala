@@ -12,7 +12,7 @@ export const speakers = [
   },
   {
     id: "s2",
-    name: "Rahandeep R D",
+    name: "Rehandeep RD",
     role: "Research & Problem Analysis Lead",
     initials: "RD",
     focus: "Ground reality, problem framing, objectives, SDG.",
@@ -58,7 +58,7 @@ type SlideMeta = {
 export const slideMeta: Record<SlideId, SlideMeta> = {
   title: { speaker: "s1" },
   team: { speaker: "s1" },
-  introduction: { speaker: "s1", handoff: "Passing to Rahandeep for Ground Reality & Research." },
+  introduction: { speaker: "s1", handoff: "Passing to Rehandeep for Ground Reality & Research." },
   motivation: { speaker: "s2" },
   problem: { speaker: "s2" },
   objectives: { speaker: "s2" },
