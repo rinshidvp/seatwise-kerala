@@ -34,18 +34,17 @@ current team task split.
 
 ## Zeroth Presentation
 
-Materials for the KTU zeroth review live in [`presentation/`](presentation/) — a self-contained
-website built as an actual slide deck (not a scrolling web page), plus the full script and a
-per-member prep plan. Start at [`presentation/README.md`](presentation/README.md). This is the
-deliverable actually used in front of the review panel.
+The live KTU zeroth-review presentation is available at
+[presentation-web-six.vercel.app](https://presentation-web-six.vercel.app).
+
+The local [`presentation/`](presentation/) folder retains the original self-contained slide deck,
+script, and per-member prep plan.
 
 ## Project Showcase Website
 
-[`presentation-web/`](presentation-web/) is a separate Next.js scrolling website used as a general
-project showcase (not the zeroth-review slide deck above, and not the product in `app/`). Work on
-it is **paused** in favor of `app/` until after the zeroth presentation — see
-[`planning/team_tasks/00_presentation_website_team_plan.md`](planning/team_tasks/00_presentation_website_team_plan.md).
+[`presentation-web/`](presentation-web/) is the Next.js project deployed as the live presentation
+above. It remains separate from the product in `app/`.
 
 ## Team
 
-4 members — add names/roles here.
+4 members — Nafih, Rahandeep, Nirmal, and the project lead.
