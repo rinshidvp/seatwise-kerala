@@ -19,17 +19,17 @@ export function BarChart({ items }: BarChartProps) {
   const reduced = useReducedMotion();
 
   return (
-    <div ref={ref} className="mt-4 flex flex-col gap-3">
+    <div ref={ref} className="mt-3 flex flex-col gap-2">
       {items.map((item) => (
         <div key={item.label} className="grid grid-cols-[1fr_auto] gap-1">
-          <span className="text-[0.98rem] font-semibold text-paper-ink-dim">
+          <span className="text-[0.92rem] font-semibold text-paper-ink-dim">
             {item.label}
           </span>
-          <span className="font-mono text-[0.95rem] font-bold text-accent-ink tabular-nums text-right">
+          <span className="font-mono text-[0.9rem] font-bold text-accent-ink tabular-nums text-right">
             {item.value}
             {item.suffix ?? "%"}
           </span>
-          <div className="col-span-2 h-2.5 overflow-hidden rounded-full bg-black/8">
+          <div className="col-span-2 h-2 overflow-hidden rounded-full bg-black/8">
             <motion.div
               className="h-full rounded-full bg-positive-ink"
               initial={{ width: 0 }}

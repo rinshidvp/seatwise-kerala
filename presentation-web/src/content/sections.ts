@@ -41,13 +41,12 @@ export const motivation = {
   eyebrow: "04 / 20 · Motivation & Ground Reality",
   headline: "We asked the people who deal with this firsthand.",
   narrative: [
-    "Before we designed anything, we ran a short survey — six questions, aimed at teachers across every role, not just our own department.",
-    "30+ responses collected from principals, HODs, faculty, exam-cell staff, and administrators — spanning multiple institutions.",
+    "A short, six-question survey — 20+ responses from principals to exam-cell staff, across multiple institutions.",
   ],
   whoAsked: {
     title: "Who we asked",
     groups: ["Teachers, every role", "Principal to exam-cell staff", "Multiple institutions"],
-    target: "30+",
+    target: "20+",
     targetLabel: "teacher responses collected",
   },
   earlySignal: {
@@ -74,16 +73,20 @@ export const surveyEvidence = {
   eyebrow: "05 / 20 · Survey, In the Field",
   headline: "We didn't just plan a survey — we went and ran it.",
   narrative: [
-    "30+ responses collected from teachers spanning every role — principals, HODs, faculty, exam-cell staff, and administrators — gathered through direct video-call interviews, not just a form link dropped in a group chat.",
+    "20+ responses collected from teachers spanning every role — principals, HODs, faculty, exam-cell staff, and administrators — gathered through direct video-call interviews, not just a form link dropped in a group chat.",
   ],
+  // ILLUSTRATIVE — no digital response tally exists (data was collected live over Meet
+  // interviews, not through the form), so these two values are placeholders for layout only.
+  // Replace with the real tally from interview notes/recordings before presenting.
+  statsDisclaimer: "Illustrative figures — pending final tally from interview notes",
   stats: [
     {
-      value: 0, // TODO(real %): from "How often have you witnessed or suspected adjacency-enabled malpractice?" — share of Sometimes/Often/Very Often
+      value: 60, // ILLUSTRATIVE — replace with real share who answered Sometimes/Often/Very Often
       suffix: "%",
       label: "of respondents have witnessed or suspected adjacency-enabled malpractice firsthand",
     },
     {
-      value: 0, // TODO(real %): from "Would a free, shared seating management tool be useful?" — share of Yes
+      value: 90, // ILLUSTRATIVE — replace with real share who answered Yes
       suffix: "%",
       label: "said a free shared seating tool would help them right now",
     },

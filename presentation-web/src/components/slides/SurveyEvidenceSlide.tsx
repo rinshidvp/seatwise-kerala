@@ -32,6 +32,12 @@ export function SurveyEvidenceSlide() {
         ))}
       </div>
 
+      <Reveal delay={0.2}>
+        <span className="mt-2 inline-block rounded-md border border-risk/30 bg-risk/10 px-2.5 py-1 font-mono text-[0.72rem] font-bold uppercase tracking-wide text-risk-ink">
+          {surveyEvidence.statsDisclaimer}
+        </span>
+      </Reveal>
+
       <Reveal delay={0.24}>
         <div className="mt-5 flex items-center gap-2 font-mono text-[0.8rem] font-bold uppercase tracking-wide text-accent">
           <Video size={16} strokeWidth={2} />
