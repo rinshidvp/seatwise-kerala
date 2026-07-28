@@ -17,7 +17,8 @@ export const navigation = [
   { id: "demo", label: "Live Demo" },
   { id: "impact", label: "Social Impact" },
   { id: "future", label: "Future Plans & Roadmap" },
-  { id: "conclusion", label: "Conclusion & Q/A" },
+  { id: "conclusion", label: "Conclusion" },
+  { id: "qa", label: "Q&A" },
   { id: "thankyou", label: "Thank You" },
 ] as const;
 

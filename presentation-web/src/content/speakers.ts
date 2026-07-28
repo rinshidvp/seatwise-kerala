@@ -75,6 +75,7 @@ export const slideMeta: Record<SlideId, SlideMeta> = {
   impact: { speaker: "s1" },
   future: { speaker: "s1" },
   conclusion: { speaker: "s1" },
+  qa: { speaker: "s1" },
   thankyou: { speaker: "s1" },
 };
 

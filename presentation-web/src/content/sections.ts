@@ -1,5 +1,5 @@
 export const title = {
-  eyebrow: "01 / 19 · SeatWise Kerala",
+  eyebrow: "01 / 20 · SeatWise Kerala",
   topic: "SeatWise Kerala",
   tagline: "An Automated Exam Seating Allocator",
   subtitle: "KTU Zeroth Review Presentation · Socially Relevant Project",
@@ -12,14 +12,14 @@ export const title = {
 };
 
 export const team = {
-  eyebrow: "02 / 19 · Meet the Team",
+  eyebrow: "02 / 20 · Meet the Team",
   headline: "Four roles, one pipeline.",
   narrative: "Each of us owns a stage of the same problem — from the ground research behind it, to the algorithm that solves it, to the system that ships it.",
   groupPhoto: "/images/team/group.png",
 };
 
 export const introduction = {
-  eyebrow: "03 / 19 · Introduction",
+  eyebrow: "03 / 20 · Introduction",
   headline: [
     "One exam hall, once, is easy.",
     "Every exam hall in Kerala, every cycle, is not.",
@@ -38,17 +38,17 @@ export const introduction = {
 };
 
 export const motivation = {
-  eyebrow: "04 / 19 · Motivation & Ground Reality",
+  eyebrow: "04 / 20 · Motivation & Ground Reality",
   headline: "We asked the people who deal with this firsthand.",
   narrative: [
-    "Before we designed anything, we ran a short survey — six questions, aimed at both students and exam-cell staff, across school, polytechnic, and college institutions, not just our own department.",
-    "TODO(real count): update once the exact figure is confirmed — currently phrased to match the field-survey slide that follows.",
+    "Before we designed anything, we ran a short survey — six questions, aimed at teachers across every role, not just our own department.",
+    "30+ responses collected from principals, HODs, faculty, exam-cell staff, and administrators — spanning multiple institutions.",
   ],
   whoAsked: {
     title: "Who we asked",
-    groups: ["Students", "Exam-cell staff", "3 institution types"],
-    target: "TODO(real count)",
-    targetLabel: "responses collected in the field",
+    groups: ["Teachers, every role", "Principal to exam-cell staff", "Multiple institutions"],
+    target: "30+",
+    targetLabel: "teacher responses collected",
   },
   earlySignal: {
     title: "Fieldwork status",
@@ -63,47 +63,47 @@ export const motivation = {
   questions: [
     { num: "01", full: "How is seating decided today?" },
     { num: "02", full: "How often have you witnessed or suspected adjacency-enabled malpractice?" },
-    { num: "03", full: "How long does staff spend preparing a seating plan?" },
-    { num: "04", full: "Is any record kept afterward?" },
-    { num: "05", full: "Would a free shared tool be useful?" },
+    { num: "03", full: "Approximately how long does it take to prepare a seating plan?" },
+    { num: "04", full: "Is any seating record maintained after the examination?" },
+    { num: "05", full: "Would a free, shared seating management tool be useful?" },
     { num: "06", full: "What's most annoying about seating logistics today?" },
   ],
 };
 
 export const surveyEvidence = {
-  eyebrow: "05 / 19 · Survey, In the Field",
+  eyebrow: "05 / 20 · Survey, In the Field",
   headline: "We didn't just plan a survey — we went and ran it.",
   narrative: [
-    "TODO(real count): [N] responses collected across [X institutions — e.g. \"2 colleges and 1 school\"], gathered in person, not just as a form link dropped in a group chat.",
+    "30+ responses collected from teachers spanning every role — principals, HODs, faculty, exam-cell staff, and administrators — gathered through direct video-call interviews, not just a form link dropped in a group chat.",
   ],
   stats: [
     {
-      value: 0, // TODO(real %): from Q02 — "witnessed or suspected adjacency-enabled malpractice"
+      value: 0, // TODO(real %): from "How often have you witnessed or suspected adjacency-enabled malpractice?" — share of Sometimes/Often/Very Often
       suffix: "%",
       label: "of respondents have witnessed or suspected adjacency-enabled malpractice firsthand",
     },
     {
-      value: 0, // TODO(real %): from Q05 — "would a free shared tool be useful?"
+      value: 0, // TODO(real %): from "Would a free, shared seating management tool be useful?" — share of Yes
       suffix: "%",
       label: "said a free shared seating tool would help them right now",
     },
   ],
   photos: [
-    { src: "/images/survey/photo-1.jpg", caption: "TODO: describe what this photo shows" },
-    { src: "/images/survey/photo-2.jpg", caption: "TODO: describe what this photo shows" },
-    { src: "/images/survey/photo-3.jpg", caption: "TODO: describe what this photo shows" },
-    { src: "/images/survey/photo-4.jpg", caption: "TODO: describe what this photo shows" },
+    { src: "/images/survey/photo-1.png", caption: "Video interview with Naseena, a teacher respondent" },
+    { src: "/images/survey/photo-2.png", caption: "Video interview with Hummun Nisha, a teacher respondent" },
+    { src: "/images/survey/photo-3.png", caption: "Video interview with Rema K R, a teacher respondent" },
+    { src: "/images/survey/photo-4.png", caption: "Continuing the interview with Naseena" },
   ],
   callout:
-    "This is what makes it socially relevant — not a hypothetical, but a problem real students and exam-cell staff described to us directly.",
+    "This is what makes it socially relevant — not a hypothetical, but a problem real teachers, from classroom faculty to exam-cell staff, described to us directly.",
 };
 
 export const problem = {
-  eyebrow: "06 / 19 · Problem Statement",
+  eyebrow: "06 / 20 · Problem Statement",
   headline: "Seating is still an entirely manual, exam-day task.",
   narrative: [
-    "There are over 150 engineering colleges in Kerala alone, and every one re-solves this same seating problem independently, every exam cycle.",
-    "Add thousands of schools running SSLC and Plus Two board exams — with far less administrative staff than a college exam cell — and the same unmet need multiplies.",
+    "Every engineering college in Kerala re-solves this same seating problem alone, every exam cycle.",
+    "Schools running SSLC and Plus Two board exams face it too — with even less administrative staff to spare.",
   ],
   stats: [
     { value: 150, suffix: "+", label: "colleges. Same problem, alone." },
@@ -115,28 +115,28 @@ export const problem = {
       title: "Time",
       description: "Human error, every cycle",
       detail:
-        "Hours of manual roster compilation and re-typing, repeated per exam cell, per cycle — the exact kind of repetitive clerical work where mistakes creep in.",
+        "Hours of manual roster compilation and re-typing, repeated per exam cell — exactly where mistakes creep in.",
       variant: "default" as const,
     },
     {
       title: "Risk",
       description: "Branch clashes go unmanaged",
       detail:
-        "Unconstrained adjacency between classmates or same-branch students is the easiest way to enable malpractice, handled ad hoc if at all.",
+        "Unconstrained adjacency between classmates is the easiest way to enable malpractice — handled ad hoc, if at all.",
       variant: "risk" as const,
     },
     {
       title: "Accountability",
       description: "Messy data, no record",
       detail:
-        "Roll numbers arrive as messy, unheadered spreadsheets from a dozen teachers. With no clean digital roster and no digital seat record, there's no way to trust the process or investigate an incident after the fact.",
+        "Roll numbers arrive as unheadered spreadsheets from a dozen teachers, with no digital record to trust or investigate later.",
       variant: "default" as const,
     },
   ],
 };
 
 export const objectives = {
-  eyebrow: "07 / 19 · Objectives",
+  eyebrow: "07 / 20 · Objectives",
   headline: "What this software must guarantee — not just automate.",
   narrative: [
     "Condensed from our KTU report objectives — each one is a guarantee the current manual process cannot make.",
@@ -170,7 +170,7 @@ export const objectives = {
 };
 
 export const sdg = {
-  eyebrow: "08 / 19 · Sustainable Development Goals",
+  eyebrow: "08 / 20 · Sustainable Development Goals",
   headline: "Two SDGs this project directly advances.",
   narrative: [
     "This is a Socially Relevant Project because the seating problem it removes is a public-sector-scale administrative burden, not a convenience feature for one college.",
@@ -194,7 +194,7 @@ export const sdg = {
 };
 
 export const feasibilityOverview = {
-  eyebrow: "09 / 19 · Feasibility Study",
+  eyebrow: "09 / 20 · Feasibility Study",
   headline: "Feasible today — technically and economically.",
   narrative: [
     "We evaluated feasibility the way our KTU report does: technical, economic, and operational.",
@@ -228,7 +228,7 @@ export const feasibilityOverview = {
 };
 
 export const feasibilityComparison = {
-  eyebrow: "10 / 19 · Feasibility Study",
+  eyebrow: "10 / 20 · Feasibility Study",
   headline: "What changes, concretely.",
   narrative: [
     "Same institution, same exam cycle — here's what the manual process costs today versus what SeatWise replaces it with.",
@@ -262,7 +262,7 @@ export const feasibilityComparison = {
 };
 
 export const feasibilityDeployment = {
-  eyebrow: "11 / 19 · Feasibility Study",
+  eyebrow: "11 / 20 · Feasibility Study",
   headline: "Nothing exotic — proven tools, free tier.",
   narrative: [
     "Exam seating is a studied constraint-satisfaction problem — genetic optimizers, graph-colouring, and platforms like oPESA and SmartSeat all exist — but every prior approach targets one fixed institution. None ask what happens if any institution can configure itself into the same engine.",
@@ -272,7 +272,7 @@ export const feasibilityDeployment = {
 };
 
 export const pipeline = {
-  eyebrow: "15 / 19 · The Process Pipeline",
+  eyebrow: "15 / 20 · The Process Pipeline",
   headline: "Four phases, prototype in progress.",
   narrative: [
     "Concretely, here's how it's meant to run — four phases we're building as a prototype, some already working end-to-end, others still in progress, soon to be driven by configuration instead of hardcoded constants.",
@@ -316,7 +316,7 @@ export const pipeline = {
 };
 
 export const techStackCurrent = {
-  eyebrow: "12 / 19 · System Architecture",
+  eyebrow: "12 / 20 · System Architecture",
   headline: "The stack actually running this pipeline today.",
   narrative: [
     "Not a future plan — this is the real stack our in-progress prototype is built on.",
@@ -339,7 +339,7 @@ export const techStackCurrent = {
 };
 
 export const techStackDataflow = {
-  eyebrow: "13 / 19 · System Architecture",
+  eyebrow: "13 / 20 · System Architecture",
   headline: "How a spreadsheet becomes a seating chart.",
   narrative: [
     "The same stack, traced end to end — six hops from a messy upload to a printable chart.",
@@ -355,7 +355,7 @@ export const techStackDataflow = {
 };
 
 export const techStackFuture = {
-  eyebrow: "14 / 19 · System Architecture",
+  eyebrow: "14 / 20 · System Architecture",
   headline: "Where this is headed — the multi-tenant platform.",
   narrative: [
     "Same allocation logic, ported behind a proper multi-tenant web app once we move off Streamlit's single-session model.",
@@ -391,7 +391,7 @@ export const techStackFuture = {
 };
 
 export const demo = {
-  eyebrow: "16 / 19 · Live Outputs & Demo",
+  eyebrow: "16 / 20 · Live Outputs & Demo",
   headline: "From a jumbled spreadsheet to a printable seating chart.",
   narrative: [
     "This is what the Data Compiler and Printable Maps phases actually turn one into the other.",
@@ -408,7 +408,7 @@ export const demo = {
 };
 
 export const impact = {
-  eyebrow: "17 / 19 · Social Impact",
+  eyebrow: "17 / 20 · Social Impact",
   headline: "The algorithm is the core. Free access is the point.",
   narrative: [
     "The allocation algorithm is the technical core. But the reason we think it's worth building at Kerala scale is what it does for institutions that today have no formal tooling at all.",
@@ -444,7 +444,7 @@ export const impact = {
 };
 
 export const roadmap = {
-  eyebrow: "18 / 19 · Future Plans & Roadmap",
+  eyebrow: "18 / 20 · Future Plans & Roadmap",
   headline: "From KTU project to a free SaaS platform for every institution in Kerala.",
   narrative: [
     "The algorithm doesn't change from here — what changes is how many institutions can reach it, in three de-risked phases.",
@@ -476,7 +476,7 @@ export const roadmap = {
 };
 
 export const conclusion = {
-  eyebrow: "19 / 19 · Conclusion & Q/A",
+  eyebrow: "19 / 20 · Conclusion",
   headline: "One platform. Every exam hall in Kerala. Starting with ours.",
   lede:
     "The core algorithm is already partly built and tested — not yet in production at our own college. We're proposing the discipline to make it belong to every institution that needs it.",
@@ -495,7 +495,11 @@ export const conclusion = {
       text: "planning/ in this repository",
     },
   ],
-  thanks: "Thank you — happy to take questions.",
+};
+
+export const qa = {
+  eyebrow: "20 / 20 · Q/A",
+  headline: "Thank you — happy to take questions.",
   promptChips: [
     { short: "Problem framing?", full: "Is Kerala-wide administrative burden the right scale, or should we narrow it?" },
     { short: "Scope realistic?", full: "Is the Core MVP list realistic for one semester with four students?" },

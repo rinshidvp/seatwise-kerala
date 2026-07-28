@@ -13,6 +13,7 @@ import { MotivationSlide } from "@/components/slides/MotivationSlide";
 import { ObjectivesSlide } from "@/components/slides/ObjectivesSlide";
 import { PipelineSlide } from "@/components/slides/PipelineSlide";
 import { ProblemSlide } from "@/components/slides/ProblemSlide";
+import { QASlide } from "@/components/slides/QASlide";
 import { RoadmapSlide } from "@/components/slides/RoadmapSlide";
 import { SDGSlide } from "@/components/slides/SDGSlide";
 import { SocialImpactSlide } from "@/components/slides/SocialImpactSlide";
@@ -51,6 +52,7 @@ export default function Home() {
         <SocialImpactSlide />
         <RoadmapSlide />
         <ConclusionSlide />
+        <QASlide />
         <ThankYouSlide />
       </main>
     </DeckNavProvider>

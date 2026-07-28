@@ -40,12 +40,13 @@ Used by `TeamSlide.tsx`.
 
 Used by the Survey Evidence slide (`SurveyEvidenceSlide.tsx`).
 
-- `photo-1.jpg` … `photo-4.jpg` — the 4 real photos from actually running the field survey
-  (students/staff filling it out, in-person conversations, etc.). Shown in a 2×2 grid, so a
-  consistent aspect ratio (~4:3) keeps the grid even. Compress each under ~300KB (try
-  squoosh.app). Once dropped in, update each photo's `caption` in `src/content/sections.ts`
-  (`surveyEvidence.photos`) to describe what it actually shows, and fill in the `TODO` stat
-  values/narrative in the same block with the real response count and percentages.
+- `photo-1.png` … `photo-4.png` — screenshots from the Google Meet video-call interviews with
+  survey respondents. Shown in a single row of 4, so a consistent aspect ratio (~4:3) keeps the
+  strip even. These are currently ~600–900KB each (raw screenshots) — over the ~300KB budget
+  other folders use; `next/image` re-encodes/resizes on the fly so nothing is broken, but worth
+  compressing at the source (try squoosh.app) if revisited. Captions live in
+  `src/content/sections.ts` (`surveyEvidence.photos`) — still need the respondents' roles
+  confirmed (student / exam-cell staff / teacher, which institution).
 
 ## `decorative/`
 

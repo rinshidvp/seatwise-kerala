@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ImageFrame } from "@/components/ui/ImageFrame";
 import { StatCard } from "@/components/ui/StatCard";
-import { MapPin } from "lucide-react";
+import { Video } from "lucide-react";
 
 export function SurveyEvidenceSlide() {
   return (
@@ -34,8 +34,8 @@ export function SurveyEvidenceSlide() {
 
       <Reveal delay={0.24}>
         <div className="mt-5 flex items-center gap-2 font-mono text-[0.8rem] font-bold uppercase tracking-wide text-accent">
-          <MapPin size={16} strokeWidth={2} />
-          From the field, not just a form link
+          <Video size={16} strokeWidth={2} />
+          Real conversations, not just a form link
         </div>
       </Reveal>
 

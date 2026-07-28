@@ -1,13 +1,11 @@
 import { conclusion } from "@/content/sections";
 import { Slide } from "@/components/layout/Slide";
 import { Reveal } from "@/components/motion/Reveal";
-import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { QAHoldingState } from "@/components/ui/QAHoldingState";
 
 export function ConclusionSlide() {
   return (
-    <Slide id="conclusion" ariaLabel="Conclusion and Q and A" className="pb-24">
+    <Slide id="conclusion" ariaLabel="Conclusion">
       <Reveal>
         <Eyebrow>{conclusion.eyebrow}</Eyebrow>
       </Reveal>
@@ -42,27 +40,6 @@ export function ConclusionSlide() {
           ))}
         </div>
       </Reveal>
-
-      <div className="mt-10 grid items-center gap-8 lg:grid-cols-[1fr_auto]">
-        <div>
-          <Reveal delay={0.26}>
-            <p className="text-[1.3rem] font-extrabold text-accent">{conclusion.thanks}</p>
-          </Reveal>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            {conclusion.promptChips.map((chip, i) => (
-              <Reveal key={chip.short} delay={0.3 + i * 0.05}>
-                <Card className="p-4">
-                  <p className="text-[0.98rem] font-bold leading-snug text-paper-ink">{chip.short}</p>
-                  <p className="mt-1 text-[0.82rem] leading-snug text-paper-ink-dim">{chip.full}</p>
-                </Card>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-        <Reveal delay={0.32}>
-          <QAHoldingState />
-        </Reveal>
-      </div>
     </Slide>
   );
 }
