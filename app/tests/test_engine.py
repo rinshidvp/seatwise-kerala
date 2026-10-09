@@ -94,7 +94,7 @@ def test_language_day_classmates_in_different_papers_are_reported_not_failed():
     plan = allocate([Room("R", 2, 15)], [mal, hin], per_bench=2)
     rows = {r["Rule"]: r["Result"] for r in check_plan(plan, mal.students + hin.students)}
     assert rows["No two students of the same paper side by side"] == "✅"
-    assert rows["Classmates writing different papers side by side"] == "⚠️"
+    assert rows["Wish: classmates not side by side"] == "⚠️"
 
 
 def test_classmates_are_kept_apart_when_another_class_is_available():
@@ -103,7 +103,7 @@ def test_classmates_are_kept_apart_when_another_class_is_available():
     maths = Paper("9 · Maths", [Student("9A", str(i), "9 · Maths") for i in range(1, 31)])
     plan = allocate([Room("R", 2, 15)], [mal, hin, maths], per_bench=2)
     rows = {r["Rule"]: r["Result"] for r in check_plan(plan, mal.students + hin.students + maths.students)}
-    assert rows["Classmates writing different papers side by side"] == "✅"
+    assert rows["Wish: classmates not side by side"] == "✅"
 
 
 def test_three_standards_share_two_seat_benches_without_wasting_seats():
@@ -172,3 +172,24 @@ def test_random_schools_use_the_fewest_benches(seed):
         assert used == max(-(-n // 2), biggest)
     else:
         assert used <= max(-(-n // 3), -(-biggest // 2)) + 1
+
+
+def test_separate_room_seats_cwsn_students_one_per_bench_and_nobody_else():
+    from pages._engine import allocate_school
+    papers = make_papers({"8 · English": 40, "9 · Maths": 40})
+    papers[0].students[4] = Student(papers[0].students[4].class_label, "5", "8 · English", True)
+    papers[1].students[9] = Student(papers[1].students[9].class_label, "10", "9 · Maths", True)
+    rooms = [Room("R1", 2, 10), Room("R2", 2, 10), Room("Office", 1, 4)]
+    plan = allocate_school(rooms, papers, per_bench=2, separate_room="Office")
+    office = next(rp for rp in plan.rooms if rp.room.name == "Office")
+    assert sorted(s.sid for s in office.students) == ["10", "5"]
+    assert all(b.seats[1] is None for b in office.benches)              # space for the scribe
+    assert all(not s.separate for rp in plan.rooms if rp.room.name != "Office" for s in rp.students)
+    assert plan.unseated == [] and plan.seated == 80
+
+
+def test_separate_room_overflow_is_seated_normally():
+    from pages._engine import allocate_school
+    papers = [Paper("8 · English", [Student("8A", str(i), "8 · English", True) for i in range(1, 6)])]
+    plan = allocate_school([Room("R1", 2, 5), Room("Office", 1, 2)], papers, per_bench=2, separate_room="Office")
+    assert plan.seated == 5 and plan.unseated == []

@@ -1,4 +1,4 @@
-"""The school's setup (rooms, classes, teachers) and today's exam, as plain data.
+"""The school's setup (rooms, classes, teachers) and the exam timetable, as plain data.
 
 A school sets this up once and saves it as a small "school file" (JSON) to
 load again next exam - no database or login needed, and nothing about the
@@ -6,6 +6,7 @@ students leaves the teacher's computer except what they choose to print.
 
 Pure functions only; Streamlit pages keep the dicts below in session state.
 """
+import datetime as dt
 import json
 
 import pandas as pd
@@ -17,11 +18,12 @@ from pages._model import (
     Student,
     paper_key,
     parse_id_list,
+    parse_numbers,
     parse_other_papers,
     roll_ids,
 )
 
-FILE_VERSION = 1
+FILE_VERSION = 2
 
 # Institution types: only words and defaults change - the engine is the same for all.
 PROFILES = {
@@ -41,7 +43,7 @@ PROFILES = {
 DEFAULT_PROFILE = "High School (Std 5-10)"
 
 ROOM_COLUMNS = ["Room", "Bench columns", "Benches per column"]
-CLASS_COLUMNS = ["Class", "Division", "Strength", "Not writing"]
+CLASS_COLUMNS = ["Class", "Division", "Strength", "Not writing", "Separate room"]
 EXAM_COLUMNS = ["Class", "Writes today", "Paper", "Other papers"]
 
 
@@ -54,6 +56,7 @@ def empty_school() -> dict:
         "classes": pd.DataFrame(columns=CLASS_COLUMNS),
         "admission_ids": {},          # class label -> [ids] when a class uses admission numbers
         "teachers": [],
+        "separate_room": "",          # room for students who need a separate room (CWSN / scribe)
     }
 
 
@@ -67,26 +70,89 @@ def example_school() -> dict:
         columns=ROOM_COLUMNS)
     strengths = {"8": [38, 41, 36], "9": [40, 39, 37], "10": [42, 40, 38]}
     school["classes"] = pd.DataFrame(
-        [{"Class": std, "Division": div, "Strength": n, "Not writing": "13" if (std, div) == ("9", "B") else ""}
+        [{"Class": std, "Division": div, "Strength": n, "Not writing": "13" if (std, div) == ("9", "B") else "",
+          "Separate room": "5" if (std, div) == ("10", "A") else ""}
          for std, ns in strengths.items() for div, n in zip("ABC", ns)],
         columns=CLASS_COLUMNS)
     school["teachers"] = [f"Teacher {i}" for i in range(1, 21)]
+    school["separate_room"] = "116"
     return school
+
+
+def _session_table(subjects: dict[str, str], other: dict[str, str] | None = None) -> pd.DataFrame:
+    rows = []
+    for std in ("8", "9", "10"):
+        for div in "ABC":
+            label = class_label(std, div)
+            rows.append({"Class": label, "Writes today": std in subjects, "Paper": subjects.get(std, ""),
+                         "Other papers": (other or {}).get(label, "")})
+    return pd.DataFrame(rows, columns=EXAM_COLUMNS)
 
 
 def example_exam() -> pd.DataFrame:
     """Second-language day: Std 8 writes Malayalam (some Hindi / Arabic), 9 writes Maths, 10 English."""
-    subjects = {"8": "Malayalam", "9": "Maths", "10": "English"}
-    rows = []
-    for std in ("8", "9", "10"):
-        for div in "ABC":
-            other = "Hindi: 30-36; Arabic: 37, 38" if (std, div) == ("8", "A") else ""
-            rows.append({"Class": class_label(std, div), "Writes today": True, "Paper": subjects[std], "Other papers": other})
-    return pd.DataFrame(rows, columns=EXAM_COLUMNS)
+    return _session_table({"8": "Malayalam", "9": "Maths", "10": "English"}, {"8A": "Hindi: 30-36; Arabic: 37, 38"})
+
+
+def example_timetable() -> dict:
+    """Two days of a terminal exam - four sessions, so the duty chart has something to share out."""
+    monday = dt.date(2026, 10, 12)
+    tuesday = monday + dt.timedelta(days=1)
+    sessions = [
+        new_session(monday, "FN", example_exam()),
+        new_session(monday, "AN", _session_table({"8": "English", "9": "Malayalam", "10": "Maths"},
+                                                 {"9A": "Hindi: 31-35"})),
+        new_session(tuesday, "FN", _session_table({"8": "Maths", "9": "English", "10": "Malayalam"},
+                                                  {"10B": "Hindi: 33-40"})),
+        new_session(tuesday, "AN", _session_table({"8": "Social Science", "10": "Physics"})),
+    ]
+    return {"name": "Second Terminal Examination", "sessions": sessions, "current": sessions[0]["id"], "mix": True}
 
 
 def class_label(standard, division) -> str:
     return SchoolClass(str(standard).strip(), str(division).strip()).label
+
+
+# ---------- Timetable: one exam, many sessions ----------
+
+def new_session(date: dt.date, half: str, table: pd.DataFrame | None = None) -> dict:
+    return {"id": f"{date.isoformat()}-{half}", "date": date, "session": half,
+            "table": table if table is not None else pd.DataFrame(columns=EXAM_COLUMNS)}
+
+
+def session_label(s: dict) -> str:
+    """"Mon 12-10 · FN"."""
+    return f"{s['date']:%a %d-%m} · {s['session']}"
+
+
+def sort_sessions(sessions: list[dict]) -> list[dict]:
+    return sorted(sessions, key=lambda s: (s["date"], s["session"] != "FN"))
+
+
+def exam_to_data(exam: dict) -> dict:
+    return {
+        "name": exam.get("name", ""), "current": exam.get("current"), "mix": bool(exam.get("mix", True)),
+        "sessions": [{"date": s["date"].isoformat(), "session": s["session"],
+                      "table": s["table"].fillna("").to_dict("records")} for s in exam.get("sessions", [])],
+    }
+
+
+def exam_from_data(data: dict) -> dict:
+    sessions = []
+    for s in data.get("sessions", []):
+        try:
+            date = dt.date.fromisoformat(str(s.get("date")))
+        except ValueError:
+            continue
+        half = "AN" if s.get("session") == "AN" else "FN"
+        table = pd.DataFrame(s.get("table", []), columns=EXAM_COLUMNS)
+        table["Writes today"] = table["Writes today"].map(lambda v: str(v).lower() in ("true", "1", "yes"))
+        sessions.append(new_session(date, half, table))
+    sessions = sort_sessions(sessions)
+    ids = [s["id"] for s in sessions]
+    current = data.get("current") if data.get("current") in ids else (ids[0] if ids else None)
+    return {"name": str(data.get("name", "")), "sessions": sessions, "current": current,
+            "mix": bool(data.get("mix", True))}
 
 
 # ---------- Tables -> objects (each problem is one readable sentence) ----------
@@ -96,6 +162,10 @@ def _int(value, default=0) -> int:
         return int(float(value))
     except (TypeError, ValueError):
         return default
+
+
+def _text(value) -> str:
+    return "" if value is None or pd.isna(value) else str(value)
 
 
 def parse_rooms(df: pd.DataFrame) -> tuple[list[Room], list[str]]:
@@ -129,20 +199,32 @@ def parse_classes(df: pd.DataFrame, admission_ids: dict) -> tuple[list[SchoolCla
             problems.append(f"{sc.label} is listed twice - only the first is used.")
             continue
         seen.add(sc.label)
-        if admission_ids.get(sc.label):
-            sc.ids = list(admission_ids[sc.label])
+        uses_admission = bool(admission_ids.get(sc.label))
+        not_writing = _text(r.get("Not writing", ""))
+        if uses_admission:
+            skip = set(parse_id_list(not_writing))
+            sc.ids = [i for i in admission_ids[sc.label] if i not in skip]
         else:
             strength = _int(r.get("Strength"))
             if strength < 1:
                 problems.append(f"{sc.label}: strength must be at least 1.")
                 continue
-            not_writing = r.get("Not writing", "")
-            not_writing = "" if pd.isna(not_writing) else str(not_writing)
             try:
                 sc.ids = roll_ids(strength, not_writing)
             except ValueError as e:
                 problems.append(f"{sc.label} “Not writing”: {e}.")
                 continue
+        separate = _text(r.get("Separate room", ""))
+        if separate.strip():
+            try:
+                wanted = parse_id_list(separate) if uses_admission else [str(n) for n in parse_numbers(separate)]
+            except ValueError as e:
+                problems.append(f"{sc.label} “Separate room”: {e}.")
+                wanted = []
+            unknown = [i for i in wanted if i not in sc.ids]
+            if unknown:
+                problems.append(f"{sc.label} “Separate room”: {', '.join(unknown)} not in this class.")
+            sc.separate = [i for i in wanted if i in sc.ids]
         classes.append(sc)
     return classes, problems
 
@@ -158,14 +240,14 @@ def exam_table_for(classes: list[SchoolClass], previous: pd.DataFrame | None = N
         rows.append({
             "Class": sc.label,
             "Writes today": bool(old["Writes today"]) if old is not None else True,
-            "Paper": (str(old["Paper"]) if old is not None and not pd.isna(old["Paper"]) else ""),
-            "Other papers": (str(old["Other papers"]) if old is not None and not pd.isna(old["Other papers"]) else ""),
+            "Paper": _text(old["Paper"]) if old is not None else "",
+            "Other papers": _text(old["Other papers"]) if old is not None else "",
         })
     return pd.DataFrame(rows, columns=EXAM_COLUMNS)
 
 
 def build_papers(classes: list[SchoolClass], exam: pd.DataFrame) -> tuple[list[Paper], list[str]]:
-    """Today's papers: every division of a standard writing the same subject shares
+    """This session's papers: every division of a standard writing the same subject shares
     one paper ("8 · English"), so they are never seated side by side either."""
     by_label = {sc.label: sc for sc in classes}
     papers: dict[str, Paper] = {}
@@ -177,26 +259,27 @@ def build_papers(classes: list[SchoolClass], exam: pd.DataFrame) -> tuple[list[P
         sc = by_label.get(label)
         if sc is None:
             continue
-        subject = "" if pd.isna(r.get("Paper")) else str(r.get("Paper")).strip()
+        subject = _text(r.get("Paper")).strip()
         if not subject:
-            problems.append(f"{label}: type the paper (subject) it writes today, or untick “Writes today”.")
+            problems.append(f"{label}: type the paper (subject) it writes in this session, or untick “Writes”.")
             continue
-        other = "" if pd.isna(r.get("Other papers")) else str(r.get("Other papers"))
         try:
-            split = parse_other_papers(other, sc.ids)
+            split = parse_other_papers(_text(r.get("Other papers")), sc.ids)
         except ValueError as e:
             problems.append(f"{label} “Other papers”: {e}.")
             continue
         moved = {sid: subj for subj, ids in split.items() for sid in ids}
+        separate = set(sc.separate)
         for sid in sc.ids:
             key = paper_key(sc.standard, moved.get(sid, subject))
-            papers.setdefault(key, Paper(key=key)).students.append(Student(label, sid, key))
+            papers.setdefault(key, Paper(key=key)).students.append(Student(label, sid, key, sid in separate))
     return list(papers.values()), problems
 
 
 # ---------- School file ----------
 
-def to_file(school: dict) -> bytes:
+def to_file(school: dict, exam: dict | None = None) -> bytes:
+    """The school file: the setup, plus the exam timetable when there is one."""
     data = {
         "app": "SeatWise Kerala", "version": FILE_VERSION,
         "name": school["name"], "profile": school["profile"], "per_bench": int(school["per_bench"]),
@@ -204,12 +287,16 @@ def to_file(school: dict) -> bytes:
         "classes": school["classes"].fillna("").to_dict("records"),
         "admission_ids": school.get("admission_ids", {}),
         "teachers": list(school.get("teachers", [])),
+        "separate_room": school.get("separate_room", ""),
     }
+    if exam and exam.get("sessions"):
+        data["exam"] = exam_to_data(exam)
     return json.dumps(data, indent=1, ensure_ascii=False, default=str).encode("utf-8")
 
 
-def from_file(raw: bytes) -> dict:
-    """Reads a school file. Raises ValueError with a readable message if it isn't one."""
+def from_file(raw: bytes) -> tuple[dict, dict | None]:
+    """Reads a school file -> (school, exam timetable or None).
+    Raises ValueError with a readable message if it isn't one."""
     try:
         data = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError):
@@ -221,10 +308,12 @@ def from_file(raw: bytes) -> dict:
     school["profile"] = data.get("profile") if data.get("profile") in PROFILES else DEFAULT_PROFILE
     school["per_bench"] = _int(data.get("per_bench"), PROFILES[school["profile"]]["per_bench"]) or 2
     school["rooms"] = pd.DataFrame(data.get("rooms", []), columns=ROOM_COLUMNS)
-    school["classes"] = pd.DataFrame(data.get("classes", []), columns=CLASS_COLUMNS)
+    school["classes"] = pd.DataFrame(data.get("classes", []), columns=CLASS_COLUMNS).fillna("")
     school["admission_ids"] = {str(k): [str(i) for i in v] for k, v in (data.get("admission_ids") or {}).items()}
     school["teachers"] = [str(t) for t in data.get("teachers", []) if str(t).strip()]
-    return school
+    school["separate_room"] = str(data.get("separate_room", "") or "")
+    exam = exam_from_data(data["exam"]) if isinstance(data.get("exam"), dict) else None
+    return school, exam
 
 
 def ids_from_upload(text: str) -> list[str]:

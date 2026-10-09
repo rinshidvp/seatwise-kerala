@@ -294,7 +294,8 @@ def notice_frame(plan: SeatingPlan) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["Class", "Room", "Roll / Adm. No.", "Students", "Paper"])
 
 
-def workbook_bytes(plan: SeatingPlan, invigilators: dict[str, str] | None = None) -> bytes:
+def workbook_bytes(plan: SeatingPlan, invigilators: dict[str, str] | None = None,
+                   duty_chart: pd.DataFrame | None = None) -> bytes:
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
         seating_frame(plan).to_excel(writer, index=False, sheet_name="Seating")
@@ -303,7 +304,48 @@ def workbook_bytes(plan: SeatingPlan, invigilators: dict[str, str] | None = None
         pd.DataFrame([{"Room": rp.room.name, "Invigilator": (invigilators or {}).get(rp.room.name, ""),
                        "Students": len(rp.students)} for rp in plan.rooms]).to_excel(
             writer, index=False, sheet_name="Invigilators")
+        if duty_chart is not None and not duty_chart.empty:
+            duty_chart.to_excel(writer, index=False, sheet_name="Duty chart (whole exam)")
     return buffer.getvalue()
+
+
+# ---------- Door sheets: what to paste on each room's door ----------
+
+DOOR_CSS = """
+.door td, .door th { font-size: 20px; padding: 10px 12px; }
+.door th { font-size: 14px; }
+.door .total td { font-size: 22px; }
+.door-note { margin-top: 14px; font-size: 14px; }
+"""
+
+
+def door_sheets_html(plan: SeatingPlan, h: Heading) -> str:
+    pages = []
+    for rp in plan.rooms:
+        per: OrderedDict = OrderedDict()
+        for s in rp.students:
+            per.setdefault(s.class_label, []).append(s.sid)
+        rows = "".join(f"<tr><td><b>{_e(label)}</b></td><td>{_e(compress_ids(ids))}</td><td class='num'>{len(ids)}</td></tr>"
+                       for label, ids in sorted(per.items(), key=lambda kv: natural_key(kv[0])))
+        pages.append(f"<div class='page'>{_head(h, 'ROOM ' + rp.room.name)}<table class='door'>"
+                     f"<tr><th>Class</th><th>Roll / Adm. No.</th><th class='num'>Students</th></tr>{rows}"
+                     f"<tr class='total'><td colspan='2'>Total</td><td class='num'>{len(rp.students)}</td></tr></table>"
+                     f"<p class='door-note'>Find your number above. Your seat: see the chart inside the room.</p></div>")
+    return _document("Door sheets", "".join(pages), DOOR_CSS)
+
+
+# ---------- Duty chart: invigilators for the whole exam ----------
+
+def duty_chart_html(chart: pd.DataFrame, h: Heading) -> str:
+    sessions = [c for c in chart.columns if c not in ("Teacher", "Duties")]
+    head = "<th>Teacher</th>" + "".join(f"<th>{_e(c)}</th>" for c in sessions) + "<th class='num'>Duties</th>"
+    body = "".join(
+        "<tr><td><b>" + _e(r["Teacher"]) + "</b></td>" + "".join(f"<td>{_e(r[c])}</td>" for c in sessions)
+        + f"<td class='num'>{r['Duties']}</td></tr>" for _, r in chart.iterrows())
+    whole = Heading(school=h.school, exam=h.exam, date_label="")
+    css = "@page { size: A4 landscape; } .page { width: 277mm; } td, th { text-align: center; } td:first-child { text-align: left; }"
+    return _document("Duty chart", f"<div class='page'>{_head(whole, 'INVIGILATION DUTIES')}<table><tr>{head}</tr>{body}</table>"
+                                   f"<div class='sign'><div>Exam convener</div><div>Headmaster / Principal</div></div></div>", css)
 
 
 # ---------- After the exam: absentees ----------
@@ -323,14 +365,23 @@ def absentee_frame(plan: SeatingPlan, absent_codes: set[str]) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["Paper", "Class", "Strength", "Present", "Absent", "Absentees"])
 
 
-def absentee_html(plan: SeatingPlan, h: Heading, absent_codes: set[str]) -> str:
+INCIDENT_COLUMNS = ["Room", "Student", "What happened", "Action taken"]
+
+
+def absentee_html(plan: SeatingPlan, h: Heading, absent_codes: set[str], incidents: list[dict] | None = None) -> str:
+    """The absentee statement, followed by the incident (malpractice) log when there is one."""
     df = absentee_frame(plan, absent_codes)
     body = "".join(f"<tr><td>{_e(r.Paper)}</td><td>{_e(r.Class)}</td><td class='num'>{r.Strength}</td>"
                    f"<td class='num'>{r.Present}</td><td class='num'>{r.Absent}</td><td>{_e(r.Absentees)}</td></tr>"
                    for r in df.itertuples())
     total = (f"<tr class='total'><td colspan='2'>Total</td><td class='num'>{int(df.Strength.sum())}</td>"
              f"<td class='num'>{int(df.Present.sum())}</td><td class='num'>{int(df.Absent.sum())}</td><td></td></tr>")
+    log = ""
+    if incidents:
+        rows = "".join("<tr>" + "".join(f"<td>{_e(i.get(c, ''))}</td>" for c in INCIDENT_COLUMNS) + "</tr>" for i in incidents)
+        log = ("<h4 style='margin:16px 0 4px'>INCIDENTS (MALPRACTICE LOG)</h4><table><tr>"
+               + "".join(f"<th>{c}</th>" for c in INCIDENT_COLUMNS) + f"</tr>{rows}</table>")
     return _document("Absentee statement", f"<div class='page'>{_head(h, 'ABSENTEE STATEMENT')}<table><tr><th>Paper</th>"
                                            f"<th>Class</th><th class='num'>Strength</th><th class='num'>Present</th>"
-                                           f"<th class='num'>Absent</th><th>Absentees</th></tr>{body}{total}</table>"
+                                           f"<th class='num'>Absent</th><th>Absentees</th></tr>{body}{total}</table>{log}"
                                            f"<div class='sign'><div>Prepared by</div><div>Chief Superintendent / HM</div></div></div>")

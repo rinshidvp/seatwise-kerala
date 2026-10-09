@@ -1,5 +1,3 @@
 __pycache__/
 *.pyc
-Teacher_Data/*
-!Teacher_Data/.gitkeep
 .pytest_cache/

@@ -20,7 +20,8 @@ def test_every_step_page_has_a_slide_in_order():
 
 def test_every_quoted_label_exists_on_its_page():
     for step in STEPS:
-        source = (ROOT / step["page"]).read_text(encoding="utf-8")
+        # the page itself, plus the shared widgets every step page uses (e.g. the session chooser)
+        source = (ROOT / step["page"]).read_text(encoding="utf-8") + (ROOT / "pages/_state.py").read_text(encoding="utf-8")
         labels = [label for text in step["actions"] + step["watch"] for label in ui_labels(text)]
         assert labels, f"Step {step['number']:02} quotes no on-screen labels"
         for label in labels:

@@ -1,8 +1,8 @@
 # SeatWise Kerala — School Edition
 
-Exam seating for Kerala schools: classrooms, classes and today's papers in;
-room charts, notice board, question-paper counts, attendance sheets and a
-"find my seat" page out. Same look as
+Exam seating for Kerala schools: classrooms, classes and the exam timetable in;
+room charts, notice board, door sheets, question-paper counts, attendance
+sheets, an invigilation duty chart and a "find my seat" page out. Same look as
 [exam-seating-tkm](https://github.com/muhammedrinshidvpr-coder/exam-seating-tkm),
 built for how schools actually run exams.
 
@@ -26,23 +26,27 @@ without typing anything: **Home → "or try it with an example school"**.
 - The one rule: **two students writing the same paper never sit side by
   side.** A paper is one standard + one subject, so 8A and 8B writing English
   are the same paper, while 8th, 9th and 10th standard freely share benches.
+- An exam is a **timetable of sessions** (date + FN / AN), and who writes
+  what changes every session. Each session is seated on its own.
 - Second-language days: some students of a division write another paper
   (Hindi, Arabic, …). Type them as `Hindi: 30-36; Arabic: 37, 38`.
-- The exam office prints room charts, a class-wise notice board, question
-  paper counts per room, attendance sheets, an invigilator duty list, and an
-  absentee statement afterwards. These are the same documents Kerala teachers'
+- CWSN / scribe students sit in a **separate room**, one per bench, with space
+  for the scribe.
+- The exam office prints room charts, a class-wise notice board, door sheets,
+  question paper counts per room, attendance sheets, an invigilation duty chart
+  for the whole exam, and an absentee statement (with any incidents) afterwards. These are the same documents Kerala teachers'
   exam tools (Exam Pro, iExam, Easy Exam) produce.
 
 ## The six steps
 
 | Step | Page | What it does |
 |---|---|---|
-| 01 | School & Rooms | School name, type, students per bench, rooms, teachers. Save/load a **school file** (JSON) so this is done once. |
-| 02 | Classes | Divisions and strength (roll numbers 1…strength), roll numbers not writing; optional admission numbers per division (paste or upload a class list). |
-| 03 | Today's Exam | Exam name, date, FN/AN; each division's paper and "other papers"; checks there is enough room. |
-| 04 | Seating | One click to seat everyone; rule check; every room previewed. |
-| 05 | Print | Room charts, notice board, room sheets (papers + attendance), question paper count, offline "Find my seat" page, Excel workbook; invigilators shared out. |
-| 06 | After the Exam | Mark absentees room by room → absentee statement (HTML / Excel). |
+| 01 | School & Rooms | School name, type, students per bench, rooms, separate room, teachers. Save/load a **school file** (JSON) - rooms, classes, teachers and the timetable - so this is done once. |
+| 02 | Classes | Divisions and strength (roll numbers 1…strength), roll numbers not writing, students for the separate room; optional admission numbers per division (paste or upload a class list). |
+| 03 | Exam Timetable | Exam name; every session (date, FN/AN) with each division's paper and "other papers"; rooms needed for each session. |
+| 04 | Seating | Pick the session; one click to seat everyone; rule check; every room previewed. Each session keeps its own seating. |
+| 05 | Print | Room charts, notice board, door sheets, room sheets (papers + attendance), question paper count, offline "Find my seat" page, duty chart for the whole exam, Excel workbook. |
+| 06 | After the Exam | Per session: absentees room by room, incident (malpractice) log → absentee statement (HTML / Excel). |
 
 Plus **Home** and an 11-slide **How it works** guide (Back / Next, arrow keys);
 every step links to its own slide.
@@ -61,6 +65,17 @@ Tested on 500 random schools: never two of the same paper side by side,
 everyone seated exactly once, no room over capacity, and on 2-seat benches
 always the minimum number of benches.
 
+Students marked for the separate room are seated first, one per bench on the
+first seat of that room; everyone else is seated in the other rooms
+(`allocate_school`).
+
+## Invigilation duties (`pages/_duty.py`)
+
+The teachers from Step 01 are shared out over the rooms of every session in
+the timetable: duties differ by at most one between teachers, nobody gets the
+FN and AN of the same day while someone else is free, and nobody gets the same
+room twice in a row when it can be avoided.
+
 ## Code map
 
 | File | Role |
@@ -68,10 +83,12 @@ always the minimum number of benches.
 | `Home.py` | Navigation, sidebar, Home page |
 | `pages/1_…6_*.py`, `pages/Guide.py` | The pages |
 | `pages/_model.py` | Rooms, classes, papers, students; parsing what teachers type |
-| `pages/_school.py` | Institution types, example school, tables → objects, school file |
-| `pages/_engine.py` | Seating engine and rule check |
+| `pages/_school.py` | Institution types, example school and timetable, tables → objects, school file |
+| `pages/_engine.py` | Seating engine, separate room and rule check |
+| `pages/_duty.py` | Invigilation duties over all sessions |
+| `pages/_xlsx_text.py` | Admission numbers from an uploaded class list (picks the right column) |
 | `pages/_outputs.py` | All printouts and the Excel workbook |
-| `pages/_state.py` | What the session keeps between steps |
+| `pages/_state.py` | What the session keeps between steps: school, timetable, a plan per session |
 | `pages/_guide_*.py`, `pages/_home_art.py`, `pages/_theme.py` | Guide, Home picture, theme (from exam-seating-tkm) |
 
 ## Privacy
@@ -86,3 +103,6 @@ cd app
 pip install -r requirements-dev.txt
 pytest -q
 ```
+
+What each test file covers, and the click-through to do before a release:
+[`docs/testing.md`](../docs/testing.md).

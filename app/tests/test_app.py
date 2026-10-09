@@ -6,7 +6,7 @@ from streamlit.testing.v1 import AppTest
 PAGES = [
     "pages/1_School_and_Rooms.py",
     "pages/2_Classes.py",
-    "pages/3_Todays_Exam.py",
+    "pages/3_Exam_Timetable.py",
     "pages/4_Seating.py",
     "pages/5_Print.py",
     "pages/6_After_the_Exam.py",
@@ -39,32 +39,76 @@ def load_example(at: AppTest) -> AppTest:
     return at
 
 
+def current_plan(at: AppTest):
+    sid = at.session_state["exam"]["current"]
+    return at.session_state["plans"][sid][0]
+
+
 def test_example_school_flows_through_every_step():
     at = load_example(app())
     assert at.session_state["school"]["name"] == "GHSS Example, Kollam"
+    assert len(at.session_state["exam"]["sessions"]) == 4
 
-    at.switch_page("pages/3_Todays_Exam.py").run()
+    at.switch_page("pages/3_Exam_Timetable.py").run()
     assert not at.exception
     assert any("Enough room" in s.value for s in at.success)
+    overview = at.dataframe[0].value
+    assert list(overview["Session"]) == ["Mon 12-10 · FN", "Mon 12-10 · AN", "Tue 13-10 · FN", "Tue 13-10 · AN"]
+    assert "not enough" not in set(overview["Rooms needed"])
 
     at.switch_page("pages/4_Seating.py").run()
     next(b for b in at.button if b.label == "Generate seating").click().run()
     assert not at.exception
-    plan = at.session_state["plan"]
+    plan = current_plan(at)
     assert plan.unseated == [] and plan.seated == 350
     checks = at.dataframe[0].value
     assert checks.iloc[0]["Result"] == "✅" and checks.iloc[1]["Result"] == "✅"
+    # 10A roll 5 is marked for the separate room 116 - and is alone there
+    separate = next(rp for rp in plan.rooms if rp.room.name == "116")
+    assert [s.code for s in separate.students] == ["10A-5"]
 
     at.switch_page("pages/5_Print.py").run()
     assert not at.exception
-    assert len([d for d in at.get("download_button")]) == 6
+    assert len(at.get("download_button")) == 8            # 7 documents (incl. duty chart) + Excel
+    chart = next(d.value for d in at.dataframe if "Teacher" in d.value.columns)
+    assert len([c for c in chart.columns if c not in ("Teacher", "Duties")]) == 4
+    assert chart["Duties"].max() - chart["Duties"].min() <= 1
 
     at.switch_page("pages/6_After_the_Exam.py").run()
     assert not at.exception
     first_room = at.multiselect[0]
     first_room.select(first_room.options[0]).run()
     assert not at.exception
-    assert len(at.session_state["absentees"]) == 1
+    sid = at.session_state["exam"]["current"]
+    assert len(at.session_state["absentees"][sid]) == 1
+
+
+def test_each_session_keeps_its_own_seating():
+    at = load_example(app())
+    at.switch_page("pages/4_Seating.py").run()
+    next(b for b in at.button if b.label == "Generate seating").click().run()
+    first = at.session_state["exam"]["current"]
+    session_box = next(sb for sb in at.selectbox if sb.label == "Session")
+    session_box.select_index(3).run()                      # Tue AN: Std 9 has no exam
+    assert not at.exception
+    assert any(b.label == "Generate seating" for b in at.button)
+    next(b for b in at.button if b.label == "Generate seating").click().run()
+    second = at.session_state["exam"]["current"]
+    assert second != first and set(at.session_state["plans"]) == {first, second}
+    assert current_plan(at).seated == 115 + 120            # Std 8 and Std 10 only
+    assert at.session_state["plans"][first][0].seated == 350
+
+
+def test_adding_a_session_copies_papers():
+    at = load_example(app())
+    at.switch_page("pages/3_Exam_Timetable.py").run()
+    at.date_input(key="new_session_date").set_value(__import__("datetime").date(2026, 10, 14)).run()
+    at.selectbox(key="new_session_copy").select("Mon 12-10 · FN").run()
+    next(b for b in at.button if b.label == "Add session").click().run()
+    assert not at.exception
+    sessions = at.session_state["exam"]["sessions"]
+    assert len(sessions) == 5 and at.session_state["exam"]["current"] == "2026-10-14-FN"
+    assert list(sessions[-1]["table"]["Paper"])[:3] == ["Malayalam"] * 3
 
 
 def test_changing_classes_marks_the_seating_out_of_date():

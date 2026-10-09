@@ -160,15 +160,37 @@ def allocate(rooms: list[Room], papers: list[Paper], per_bench: int = 2,
                        mix_front_back=mix_front_back, papers={p.key: p for p in papers})
 
 
+def allocate_school(rooms: list[Room], papers: list[Paper], per_bench: int = 2,
+                    mix_front_back: bool = False, separate_room: str = "") -> SeatingPlan:
+    """allocate(), plus a separate room for students who need one (CWSN, a scribe,
+    extra time): they sit one per bench on the first seat of `separate_room`,
+    leaving space for a scribe; everyone else is seated in the other rooms. If
+    there are more of them than benches, the rest are seated normally."""
+    special = [s for p in sorted(papers, key=lambda p: natural_key(p.key)) for s in p.students if s.separate]
+    target = next((r for r in rooms if r.name == separate_room), None)
+    if not special or target is None:
+        return allocate(rooms, papers, per_bench, mix_front_back)
+    rp = RoomPlan(room=target, benches=_bench_layout(target, per_bench))
+    placed = set()
+    for bench, student in zip(rp.benches, special):
+        bench.seats[0] = student
+        placed.add(student.code)
+    rest = [Paper(p.key, [s for s in p.students if s.code not in placed]) for p in papers]
+    main = allocate([r for r in rooms if r.name != target.name], [p for p in rest if p.students],
+                    per_bench, mix_front_back)
+    return SeatingPlan(rooms=[rp] + main.rooms, unseated=main.unseated, per_bench=per_bench,
+                       mix_front_back=mix_front_back, papers={p.key: p for p in papers})
+
+
 def extra_rooms_needed(rooms: list[Room], papers: list[Paper], per_bench: int,
-                       mix_front_back: bool = False) -> int:
+                       mix_front_back: bool = False, separate_room: str = "") -> int:
     """How many more rooms like the last one would seat everyone - a dry run of
-    allocate() itself, so the estimate can never disagree with the real plan."""
+    the real allocation, so the estimate can never disagree with the plan."""
     if not rooms:
         return 0
     extra = 0
-    while allocate(rooms + [replace(rooms[-1], name=f"extra {i + 1}") for i in range(extra)],
-                   papers, per_bench, mix_front_back).unseated:
+    while allocate_school(rooms + [replace(rooms[-1], name=f"extra {i + 1}") for i in range(extra)],
+                          papers, per_bench, mix_front_back, separate_room).unseated:
         extra += 1
         if extra > 500:
             break
@@ -205,15 +227,17 @@ def check_plan(plan: SeatingPlan, expected: list[Student]) -> list[dict]:
         if not problems:
             return {"Rule": rule, "Result": "✅", "Details": ok_text}
         shown = "; ".join(problems[:4]) + (" …" if len(problems) > 4 else "")
-        return {"Rule": rule, "Result": "❌" if hard else "⚠️", "Details": f"{len(problems)}: {shown}"}
+        if hard:
+            return {"Rule": rule, "Result": "❌", "Details": f"{len(problems)}: {shown}"}
+        # Wishes, not rules: met wherever it costs no extra seats
+        return {"Rule": rule, "Result": "⚠️", "Details": f"{len(problems)}, allowed - kept apart where seats allow: {shown}"}
 
     seat_problems = ([f"{len(missing)} not seated"] if missing else []) + ([f"{len(twice)} seated twice"] if twice else [])
     rows = [
         row("Every student has exactly one seat", seat_problems, f"{plan.seated} students seated"),
         row("No two students of the same paper side by side", same_paper, "none found"),
-        row("Classmates writing different papers side by side", same_class,
-            "none - classmates never share a bench", hard=False),
+        row("Wish: classmates not side by side", same_class, "none - classmates never share a bench", hard=False),
     ]
     if plan.mix_front_back:
-        rows.append(row("Front and back write different papers", front_back, "none found", hard=False))
+        rows.append(row("Wish: a different paper in front", front_back, "none found", hard=False))
     return rows

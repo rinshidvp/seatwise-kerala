@@ -18,8 +18,8 @@ def ui_labels(action: str) -> list[str]:
 READY = [
     {"icon": "door", "title": "Your exam rooms", "text": "Room numbers, and how many benches in each (columns × front to back)."},
     {"icon": "doc", "title": "Division strengths", "text": "Each division and how many students. Roll numbers 1 to strength are used."},
-    {"icon": "code", "title": "Today's papers", "text": "Which subject each standard writes this session (FN or AN)."},
-    {"icon": "date", "title": "Teachers (optional)", "text": "Names for invigilation duty - shared out over the rooms."},
+    {"icon": "code", "title": "The exam timetable", "text": "Dates, FN / AN, and the subjects."},
+    {"icon": "date", "title": "Teachers (optional)", "text": "Names, for fair invigilation duties."},
 ]
 
 STEPS = [
@@ -32,7 +32,8 @@ STEPS = [
             "Type the [[School name]] and pick the [[Type of institution]]",
             "Choose [[Students per bench in the exam]]: 2 in high school, 3 in higher secondary",
             "List the rooms, or use [[Add many rooms at once]]",
-            "Click [[Download school file]] to keep it for next time",
+            "Optional: a [[Separate room]] for CWSN / scribe students",
+            "[[Download school file]] to keep it all",
         ],
         "watch": [
             "Rooms are filled in the order of the table: put the rooms you prefer first.",
@@ -47,71 +48,75 @@ STEPS = [
         "actions": [
             "Add rows, or use [[Add all divisions of a class at once]]",
             "In [[Not writing]], type roll numbers to leave out, like 13, 27-28",
+            "In [[Separate room]], type CWSN / scribe students, like 5",
             "Optional: a division can use [[Admission numbers]] instead of roll numbers",
         ],
         "watch": [
             "Strength = the highest roll number in the division.",
-            "Leave out students with TC or long absence, so no seat is wasted.",
+            "Upload the class list as it is - the admission number column is picked out.",
         ],
     },
     {
-        "number": 3, "page": "pages/3_Todays_Exam.py", "name": "Today's Exam",
-        "headline": "Who writes which paper today",
-        "give": [("Today's timetable", "the subject of each standard")],
-        "get": [("Papers", "one per standard and subject")],
+        "number": 3, "page": "pages/3_Exam_Timetable.py", "name": "Exam Timetable",
+        "headline": "Every session, and who writes what",
+        "give": [("The timetable", "date, FN / AN, subject of each standard")],
+        "get": [("Papers for each session", "one per standard and subject")],
         "actions": [
-            "Type the [[Exam name]], [[Date]] and [[Session]]",
-            "For each division, tick [[Writes today]] and type the [[Paper]]",
+            "[[Add a session]] for each date and FN / AN",
+            "Pick the [[Session]] under [[3. Papers for each session]]",
+            "Tick [[Writes]], type the [[Paper]] - or [[Fill]] a whole class at once",
             "Second-language day? In [[Other papers]] type: Hindi: 30-36; Arabic: 37, 38",
-            "Check the green “Enough room” message",
         ],
         "watch": [
             "8A and 8B writing English share one question paper, so they never sit side by side either.",
-            "Red “Not enough room”? Add rooms in Step 01.",
+            "Check the [[Rooms needed]] for every session; red “Not enough room”? Add rooms in Step 01.",
         ],
     },
     {
         "number": 4, "page": "pages/4_Seating.py", "name": "Seating",
-        "headline": "Seat everyone, then check",
-        "give": [("Rooms, classes and papers", "from Steps 01-03")],
+        "headline": "Seat a session, then check",
+        "give": [("A session", "from the timetable")],
         "get": [("The seating", "room by room, bench by bench")],
         "actions": [
+            "Pick the [[Session]] at the top",
             "Click [[Generate seating]]",
-            "Read the [[Rule check]]: every line should be ✅",
+            "Read the [[Rule check]]: the first two lines must be ✅",
             "Look at each room under [[Rooms]]",
         ],
         "watch": [
             "Changed anything in Steps 01-03? Click [[Generate again]].",
-            "⚠️ on classmates means a division writes two papers today and had to share benches - allowed.",
+            "⚠️ lines are wishes, not rules: classmates apart, a different paper in front. "
+            "They are kept wherever it costs no extra seats.",
         ],
     },
     {
         "number": 5, "page": "pages/5_Print.py", "name": "Print",
-        "headline": "Print charts, notice board and paper counts",
+        "headline": "Print everything for the session",
         "give": [("Teachers", "for invigilation, optional")],
-        "get": [("Everything to print", "plus a seat finder for students")],
+        "get": [("Everything to print", "plus a seat finder and a duty chart")],
         "actions": [
-            "Check the [[Invigilators]] for each room",
-            "[[Download]] the room charts, notice board, room sheets and question paper count",
-            "Open each file and press {{Ctrl + P}}",
-            "Share [[Find my seat]] in the class WhatsApp groups",
+            "Check the [[2. Invigilators for this session]]",
+            "[[Download]] room charts, notice board, door sheets, room sheets and paper count",
+            "Print the [[Duty chart]] once for the whole exam",
+            "Open each file and press {{Ctrl + P}}; share [[Find my seat]] on WhatsApp",
         ],
         "watch": [
             "Room sheets list the question papers each room needs - use them to make the packets.",
-            "Find my seat works offline: it is one file, no internet needed.",
+            "Duties are shared evenly; nobody gets FN and AN of the same day when others are free.",
         ],
     },
     {
         "number": 6, "page": "pages/6_After_the_Exam.py", "name": "After the Exam",
-        "headline": "The absentee statement",
-        "give": [("Absentees", "from the room sheets")],
-        "get": [("Absentee statement", "present and absent, paper by paper")],
+        "headline": "Absentees and incidents",
+        "give": [("Room sheets", "absentees and anything reported")],
+        "get": [("Absentee statement", "with the incident log")],
         "actions": [
-            "For each room, pick the absent students under [[Absentees, room by room]]",
-            "Download the statement: [[Download statement (.html)]] or Excel",
+            "Pick the absent students under [[Absentees, room by room]]",
+            "Record copying, phones or illness in [[Incidents (malpractice log)]]",
+            "[[Download statement (.html)]] or Excel for the office",
         ],
         "watch": [
-            "Strength, present and absent are counted for each paper and division.",
+            "Each session keeps its own absentees and incidents.",
         ],
     },
 ]
@@ -134,7 +139,7 @@ PRINT_CHECKLIST = [
     "Step 04 Rule check: the first two lines show ✅",
     "Everyone seated: “Students seated” shows all of them",
     "Right exam name, date and FN / AN on the charts",
-    "An invigilator for every room",
+    "An invigilator for every room; the duty chart printed once",
     "Print one page first to check it",
 ]
 

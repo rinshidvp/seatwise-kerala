@@ -25,6 +25,7 @@ class Student:
     class_label: str   # "8A", "+2 Science B"
     sid: str           # roll number in the class, or admission number
     paper: str         # paper key, e.g. "8 · English"
+    separate: bool = False   # seated in the separate room (CWSN / scribe)
 
     @property
     def code(self) -> str:
@@ -37,6 +38,7 @@ class SchoolClass:
     standard: str      # "8", "10", "+1"
     division: str      # "A", "Science A"
     ids: list = field(default_factory=list)   # roll numbers (as text) or admission numbers
+    separate: list = field(default_factory=list)   # ids seated in the separate room (CWSN / scribe)
 
     @property
     def label(self) -> str:

@@ -10,10 +10,10 @@ inject_theme()
 PAGES_META = [
     {"page": "pages/1_School_and_Rooms.py", "title": "School & Rooms", "hint": "Your classrooms, once"},
     {"page": "pages/2_Classes.py", "title": "Classes", "hint": "Divisions and strength"},
-    {"page": "pages/3_Todays_Exam.py", "title": "Today's Exam", "hint": "Who writes which paper"},
+    {"page": "pages/3_Exam_Timetable.py", "title": "Exam Timetable", "hint": "Sessions and papers"},
     {"page": "pages/4_Seating.py", "title": "Seating", "hint": "Generate and check"},
-    {"page": "pages/5_Print.py", "title": "Print", "hint": "Charts, notice board, papers"},
-    {"page": "pages/6_After_the_Exam.py", "title": "After the Exam", "hint": "Absentee statement"},
+    {"page": "pages/5_Print.py", "title": "Print", "hint": "Charts, duties, door sheets"},
+    {"page": "pages/6_After_the_Exam.py", "title": "After the Exam", "hint": "Absentees and incidents"},
 ]
 
 # Explicitly declared navigation (st.Page/st.navigation) instead of Streamlit's
@@ -34,8 +34,8 @@ def render_home():
         st.html(
             '<div class="tkm-home-kicker">SeatWise Kerala · School exams</div>'
             '<h1 class="tkm-home-title">Seat your whole school in <mark>minutes</mark>.</h1>'
-            '<p class="tkm-home-sub">Classrooms, classes and today’s papers in. Room charts, '
-            'notice board and question-paper counts out.</p>'
+            '<p class="tkm-home-sub">Classrooms, classes and the exam timetable in. Room charts, '
+            'notice board and duty chart out.</p>'
         )
         with st.container(horizontal=True, gap="medium", key="home-cta"):
             with st.container(key="cta-start-home", width="content"):

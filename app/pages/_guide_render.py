@@ -204,6 +204,38 @@ EXTRA_CSS = """
     .g-benchlist { gap: .45rem; }
     .g-slide-rule .g-note { display: none; }
 }
+/* Short phones (e.g. 360 x 740): a little tighter again, so Back / Next stays on screen */
+@media (max-width: 640px) and (max-height: 780px) {
+    [data-testid="stMainBlockContainer"]:has(.g-slide) { padding-top: 3.1rem !important; }
+    [data-testid="stMainBlockContainer"]:has(.g-slide) > [data-testid="stVerticalBlock"] { gap: .5rem; }
+    .g-kicker { margin-bottom: .2rem; }
+    .g-title-xl { font-size: 1.55rem !important; }
+    .g-lead { font-size: .86rem; margin-bottom: .4rem; line-height: 1.35; }
+    .g-flow { gap: .3rem; margin-top: .5rem !important; }
+    .g-flow li { padding: .28rem .55rem; }
+    .g-flow-num { width: 1.6rem; height: 1.6rem; font-size: .82rem; }
+    .g-flow-text { font-size: .8rem; }
+    .g-tip { margin-top: .5rem; font-size: .88rem; }
+    .g-ready { gap: .35rem; }
+    .g-ready-card { padding: .38rem .6rem; }
+    .g-ready-card p { font-size: .78rem; }
+    .g-icon-box { width: 2rem; height: 2rem; }
+    .g-icon-box .g-icon { width: 1.2rem; height: 1.2rem; }
+    .g-step-head { margin-bottom: .35rem; }
+    .g-num { width: 2.3rem; height: 2.3rem; font-size: 1.05rem; }
+    .g-io { gap: .35rem; }
+    .g-chip { padding: .25rem .45rem; }
+    .g-step-body { margin-top: .4rem; gap: .5rem; }
+    .g-actions li { font-size: .84rem; line-height: 1.45; padding: .18rem 0; }
+    .g-watch { padding: .45rem .65rem; }
+    .g-watch li { font-size: .8rem; margin: .1rem 0; }
+    .g-rule-cols { gap: .35rem; }
+    .g-benchlist { gap: .25rem; }
+    .g-seats span { padding: .16rem .12rem; }
+    .g-why { font-size: .78rem; }
+    .g-faq summary { padding: .3rem .6rem; font-size: .82rem; }
+    .g-check label { padding: .35rem .65rem; font-size: .86rem; }
+}
 """
 
 

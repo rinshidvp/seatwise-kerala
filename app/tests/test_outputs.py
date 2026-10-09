@@ -117,3 +117,31 @@ def test_notice_board_has_one_row_per_class_per_room(plan):
     for label, rows in class_rooms(plan).items():
         rooms = [room for room, _ids, _papers in rows]
         assert len(rooms) == len(set(rooms)), (label, rooms)
+
+
+def test_door_sheets_duty_chart_and_incident_log(plan):
+    import io
+    import pandas as pd
+    from pages._duty import SessionRooms, assign_duties, duty_frame
+    from pages._outputs import absentee_html, door_sheets_html, duty_chart_html, workbook_bytes
+    h = Heading("GHSS Example", "Terminal", "12-10-2026 · FN")
+    doors = door_sheets_html(plan, h)
+    assert doors.count("class='page'") == len(plan.rooms)
+    first = plan.rooms[0]
+    assert f"ROOM {first.room.name}" in doors and f"<td class='num'>{len(first.students)}</td>" in doors
+
+    sessions = [SessionRooms("a", "Mon 12-10 · FN", "2026-10-12", tuple(rp.room.name for rp in plan.rooms)),
+                SessionRooms("b", "Mon 12-10 · AN", "2026-10-12", tuple(rp.room.name for rp in plan.rooms[:3]))]
+    teachers = [f"T{i}" for i in range(1, 21)]
+    chart = duty_frame(sessions, assign_duties(sessions, teachers), teachers)
+    html = duty_chart_html(chart, h)
+    assert "INVIGILATION DUTIES" in html and "Mon 12-10 · AN" in html and "12-10-2026" not in html
+
+    incidents = [{"Room": first.room.name, "Student": first.students[0].code, "What happened": "chit <found>",
+                  "Action taken": "reported"}]
+    report = absentee_html(plan, h, set(), incidents)
+    assert "MALPRACTICE LOG" in report and "chit &lt;found&gt;" in report
+    assert "MALPRACTICE LOG" not in absentee_html(plan, h, set())
+
+    book = pd.ExcelFile(io.BytesIO(workbook_bytes(plan, {}, chart)))
+    assert "Duty chart (whole exam)" in book.sheet_names

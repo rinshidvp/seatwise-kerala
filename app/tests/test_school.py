@@ -97,7 +97,9 @@ def test_exam_table_keeps_what_was_typed():
 def test_school_file_round_trip():
     school = example_school()
     school["admission_ids"] = {"10C": ["7001", "7002"]}
-    back = from_file(to_file(school))
+    back, exam = from_file(to_file(school))
+    assert exam is None
+    assert back["separate_room"] == "116"
     assert back["name"] == school["name"] and back["per_bench"] == 2
     assert back["teachers"] == school["teachers"]
     assert back["admission_ids"] == {"10C": ["7001", "7002"]}
@@ -119,3 +121,79 @@ def test_example_school_seats_cleanly():
     rules = {r["Rule"]: r["Result"] for r in check_plan(plan, students)}
     assert rules["Every student has exactly one seat"] == "✅"
     assert rules["No two students of the same paper side by side"] == "✅"
+
+
+class _Upload:
+    def __init__(self, name, raw):
+        self.name, self._raw = name, raw
+
+    def getvalue(self):
+        return self._raw
+
+
+def test_class_list_picks_the_admission_column_not_serials_years_or_names():
+    import io
+    from pages._xlsx_text import ids_from_file
+    rows = [["GOVT. HSS KOTTARAKKARA", "", ""], ["Class: +2 Commerce   Year: 2026-27", "", ""], ["", "", ""],
+            ["Sl No", "Admission No", "Name"]]
+    rows += [[i, 56000 + i, f"Student {i:02d}"] for i in range(1, 41)]
+    buffer = io.BytesIO()
+    pd.DataFrame(rows).to_excel(buffer, index=False, header=False)
+    ids = ids_from_file(_Upload("list.xlsx", buffer.getvalue()))
+    assert ids == [str(56000 + i) for i in range(1, 41)]
+    csv = "\n".join(",".join(map(str, r)) for r in rows).encode()
+    assert ids_from_file(_Upload("list.csv", csv)) == ids
+    assert ids_from_file(_Upload("list.txt", b"56001\n56002, 56003")) == ["56001", "56002", "56003"]
+
+
+def test_not_writing_also_works_for_admission_numbers():
+    classes, _ = parse_classes(pd.DataFrame([{"Class": "+2", "Division": "Commerce", "Strength": 0,
+                                              "Not writing": "56002"}]), {"+2 Commerce": ["56001", "56002", "56003"]})
+    assert classes[0].ids == ["56001", "56003"]
+
+
+
+def test_school_file_keeps_the_timetable():
+    from pages._school import example_timetable, session_label
+    timetable = example_timetable()
+    school, exam = from_file(to_file(example_school(), timetable))
+    assert exam["name"] == "Second Terminal Examination" and exam["mix"] is True
+    assert [session_label(x) for x in exam["sessions"]] == [session_label(x) for x in timetable["sessions"]]
+    first, again = timetable["sessions"][0]["table"], exam["sessions"][0]["table"]
+    assert list(again["Paper"]) == list(first["Paper"])
+    assert list(again["Writes today"]) == list(first["Writes today"])
+    assert list(exam["sessions"][3]["table"]["Writes today"])[3:6] == [False] * 3     # Std 9 free on Tue AN
+
+
+def test_an_older_school_file_still_loads():
+    import json
+    old = {"app": "SeatWise Kerala", "version": 1, "name": "Old School", "profile": "High School (Std 5-10)",
+           "per_bench": 2, "rooms": [{"Room": "1", "Bench columns": 2, "Benches per column": 5}],
+           "classes": [{"Class": "8", "Division": "A", "Strength": 30, "Not writing": ""}], "teachers": []}
+    school, exam = from_file(json.dumps(old).encode())
+    assert exam is None and school["separate_room"] == ""
+    classes, problems = parse_classes(school["classes"], {})
+    assert problems == [] and classes[0].separate == [] and len(classes[0].ids) == 30
+
+
+def test_separate_room_column_marks_students():
+    df = pd.DataFrame([{"Class": "8", "Division": "A", "Strength": 30, "Not writing": "13", "Separate room": "5, 13, 40"},
+                       {"Class": "8", "Division": "B", "Strength": 10, "Not writing": "", "Separate room": "A12"}],
+                      columns=["Class", "Division", "Strength", "Not writing", "Separate room"])
+    classes, problems = parse_classes(df, {"8B": ["A11", "A12"]})
+    assert classes[0].separate == ["5"] and classes[1].separate == ["A12"]
+    assert any("13, 40 not in this class" in p for p in problems)
+    papers, _ = build_papers(classes, pd.DataFrame([{"Class": "8A", "Writes today": True, "Paper": "English", "Other papers": ""},
+                                                    {"Class": "8B", "Writes today": True, "Paper": "English", "Other papers": ""}]))
+    marked = [x.code for x in papers[0].students if x.separate]
+    assert marked == ["8A-5", "8B-A12"]
+
+
+def test_session_helpers():
+    import datetime as dt
+    from pages._school import new_session, session_label, sort_sessions
+    a = new_session(dt.date(2026, 10, 13), "FN")
+    b = new_session(dt.date(2026, 10, 12), "AN")
+    c = new_session(dt.date(2026, 10, 12), "FN")
+    assert [x["id"] for x in sort_sessions([a, b, c])] == ["2026-10-12-FN", "2026-10-12-AN", "2026-10-13-FN"]
+    assert session_label(b) == "Mon 12-10 · AN"
