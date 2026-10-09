@@ -1,0 +1,30 @@
+[theme]
+base = "light"
+primaryColor = "#000000"
+backgroundColor = "#F4F1EA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#000000"
+linkColor = "#000000"
+borderColor = "#000000"
+dataframeBorderColor = "#000000"
+dataframeHeaderBackgroundColor = "#FFE600"
+codeBackgroundColor = "#FFE600"
+codeTextColor = "#000000"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "none"
+buttonRadius = "none"
+font = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F1EA"
+
+[client]
+toolbarMode = "minimal"
+# Home.py declares the real menu with st.navigation and draws its own step list.
+# Without this, Streamlit briefly shows its built-in menu on load/reconnect, which
+# auto-lists every file in pages/ - including the _*_logic.py / _theme.py helpers.
+showSidebarNavigation = false

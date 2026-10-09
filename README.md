@@ -20,17 +20,22 @@ Full master plan lives in [`planning/`](planning/) — start at
 
 ## Status
 
-Building a minimal, config-driven version of the product (see [`app/`](app/) below) ahead of the
-zeroth presentation. The full multi-tenant rewrite in
-[`planning/06_next_actions.md`](planning/06_next_actions.md) is still the longer-term plan.
+**School edition: complete and tested.** [`app/`](app/) is a working Streamlit product for school
+exam seating — rooms, classes and today's papers in; room charts, notice board, question-paper
+counts, attendance sheets, an offline "find my seat" page and an absentee statement out. It
+also covers higher secondary (3 per bench) and colleges through the institution type. The full
+multi-tenant platform (accounts, database) in
+[`planning/06_next_actions.md`](planning/06_next_actions.md) remains the longer-term plan; today
+a school keeps its setup in a downloadable "school file".
 
 ## The Product
 
-[`app/`](app/) is the real product code — the original single-college Streamlit tool, being made
-config-driven (institution profile instead of hardcoded constants) as a minimal proof of the
-generalization claim. See [`app/README.md`](app/README.md) to run it, and
-[`planning/team_tasks/05_mvp_team_plan.md`](planning/team_tasks/05_mvp_team_plan.md) for the
-current team task split.
+[`app/`](app/) — see [`app/README.md`](app/README.md) to run it. Six steps (School & Rooms →
+Classes → Today's Exam → Seating → Print → After the Exam), an 11-slide built-in guide, and an
+"example school" to try it in one click. The seating engine guarantees no two students writing
+the same paper sit side by side, using the fewest benches; it is tested on hundreds of random
+schools. The step-by-step team task files in [`planning/team_tasks/`](planning/team_tasks/)
+describe the earlier zeroth-review MVP and are kept for history.
 
 ## Zeroth Presentation
 
