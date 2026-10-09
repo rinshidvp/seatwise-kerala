@@ -8,10 +8,12 @@ built for how schools actually run exams.
 
 ## Run it
 
+From the repository root (the theme in `.streamlit/config.toml` is read from there,
+the same way Streamlit Community Cloud runs it):
+
 ```bash
-cd app
-pip install -r requirements.txt
-streamlit run Home.py
+pip install -r app/requirements.txt
+streamlit run app/Home.py
 ```
 
 Open the URL Streamlit prints (usually `http://localhost:8501`). To try it

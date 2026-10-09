@@ -22,7 +22,7 @@ every push and pull request, on Python 3.12 and 3.13.
 
 ## Before a release: click through once
 
-The tests can't see layout. Before merging, open the app (`streamlit run Home.py`)
+The tests can't see layout. Before merging, open the app (`streamlit run app/Home.py` from the repository root)
 on a laptop and on a phone (or the browser's phone view, 360 px wide) and check:
 
 1. **Home → "or try it with an example school"** lands on Step 04.

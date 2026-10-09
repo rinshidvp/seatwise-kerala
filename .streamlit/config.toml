@@ -1,3 +1,5 @@
+# Read from the repository root: run the app as `streamlit run app/Home.py` from here,
+# which is also how Streamlit Community Cloud runs it.
 [theme]
 base = "light"
 primaryColor = "#000000"
@@ -26,5 +28,5 @@ secondaryBackgroundColor = "#F4F1EA"
 toolbarMode = "minimal"
 # Home.py declares the real menu with st.navigation and draws its own step list.
 # Without this, Streamlit briefly shows its built-in menu on load/reconnect, which
-# auto-lists every file in pages/ - including the _*_logic.py / _theme.py helpers.
+# auto-lists every file in app/pages/ - including the private _*.py helpers.
 showSidebarNavigation = false
