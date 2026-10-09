@@ -7,35 +7,52 @@ platform any institution can use.
 This is the KTU "socially relevant project" build, developed by a 4-member team, and the base
 for a possible post-graduation startup.
 
-## Origin
-
-This project generalizes the [Smart Exam Seating Allocator](https://github.com/muhammedrinshidvpr-coder/exam-seating-tkm)
-(a Streamlit prototype, not yet in production use) into a configurable, multi-institution
-platform. See that repo for the original single-college implementation this one is built from.
-
-## Planning
-
-Full master plan lives in [`planning/`](planning/) — start at
-[`planning/00_overview.md`](planning/00_overview.md).
-
 ## Status
 
 **School edition: complete and tested.** [`app/`](app/) is a working Streamlit product for school
-exam seating — rooms, classes and today's papers in; room charts, notice board, question-paper
-counts, attendance sheets, an offline "find my seat" page and an absentee statement out. It
-also covers higher secondary (3 per bench) and colleges through the institution type. The full
-multi-tenant platform (accounts, database) in
-[`planning/06_next_actions.md`](planning/06_next_actions.md) remains the longer-term plan; today
-a school keeps its setup in a downloadable "school file".
+exams. Rooms, classes and the exam timetable go in. Out come, for every session:
+
+- room charts
+- notice board
+- door sheets
+- question-paper counts
+- attendance sheets
+- an offline "find my seat" page
+- an absentee statement with an incident log
+
+Around the seating it also covers:
+
+- an invigilation duty chart for the whole exam
+- a separate room for CWSN / scribe students
+
+It also works for higher secondary (3 per bench) and colleges through the institution
+type. A school keeps its setup in a downloadable "school file"; the full multi-tenant platform
+(accounts, database) in [`planning/`](planning/README.md) remains the longer-term plan.
 
 ## The Product
 
-[`app/`](app/) — see [`app/README.md`](app/README.md) to run it. Six steps (School & Rooms →
-Classes → Today's Exam → Seating → Print → After the Exam), an 11-slide built-in guide, and an
-"example school" to try it in one click. The seating engine guarantees no two students writing
-the same paper sit side by side, using the fewest benches; it is tested on hundreds of random
-schools. The step-by-step team task files in [`planning/team_tasks/`](planning/team_tasks/)
-describe the earlier zeroth-review MVP and are kept for history.
+[`app/`](app/) - see [`app/README.md`](app/README.md) to run it. Six steps: School & Rooms →
+Classes → Exam Timetable → Seating → Print → After the Exam. There is an 11-slide built-in
+guide, and an "example school" to try it in one click. The seating engine guarantees no two
+students writing the same paper sit side by side, using the fewest benches; it is tested on
+hundreds of random schools.
+
+## Repository Layout
+
+| Folder | What's in it |
+|---|---|
+| [`app/`](app/) | The product: Streamlit app, seating engine, tests ([README](app/README.md)) |
+| [`docs/`](docs/README.md) | How Kerala schools run exams and what SeatWise does for each part (with sources); how the app is tested |
+| [`planning/`](planning/README.md) | The master plan and where the roadmap stands; old team task sheets in [`planning/archive/`](planning/archive/README.md) |
+| [`presentation-web/`](presentation-web/) | Next.js showcase site, deployed to Vercel (see below) |
+| [`presentation/`](presentation/) | The original self-contained zeroth-review slide deck, script and roles |
+| [`.github/workflows/`](.github/workflows/ci.yml) | CI: runs the app's tests on every push and pull request |
+
+## Origin
+
+This project generalizes the [Smart Exam Seating Allocator](https://github.com/muhammedrinshidvpr-coder/exam-seating-tkm)
+(a Streamlit app for one college) into a product any school can use. The look and the
+guide come from that repo; the seating engine, the school model and the exam workflow are new.
 
 ## Zeroth Presentation
 
