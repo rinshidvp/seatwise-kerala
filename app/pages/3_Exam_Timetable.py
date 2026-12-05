@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from pages._engine import extra_rooms_needed, natural_key
-from pages._school import session_label
+from pages._school import session_label, detect_admission_clashes
 from pages._state import (
     add_session,
     classes,
@@ -116,14 +116,27 @@ with st.container(border=True):
                                                         help="Subject: roll numbers - e.g. Hindi: 30-36; Arabic: 37, 38"),
         },
     )
+
+    
     paper_list, problems = papers()
+
     for p in problems:
         st.warning(p)
+
+    clashes = detect_admission_clashes(
+        paper_list,
+        s.get("admission_ids", {})
+    )
+
+    for clash in clashes:
+        st.error(f"🚨 EXAM CLASH DETECTED\n\n{clash}", icon="🚨")
+
     if paper_list:
         summary = pd.DataFrame(
             [{"Paper": p.key, "Divisions": ", ".join(dict.fromkeys(st_.class_label for st_ in p.students)),
               "Students": p.count} for p in sorted(paper_list, key=lambda p: natural_key(p.key))])
         st.dataframe(summary, hide_index=True, width="stretch")
+
 
 with st.container(border=True):
     st.subheader("4. Seating rule")
