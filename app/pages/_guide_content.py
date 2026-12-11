@@ -33,7 +33,7 @@ STEPS = [
             "Choose [[Students per bench in the exam]]: 2 in high school, 3 in higher secondary",
             "List the rooms, or use [[Add many rooms at once]]",
             "Optional: a [[Separate room]] for CWSN / scribe students",
-            "[[Download school file]] to keep it all",
+            "[[Download JSON school file]] or [[Download Excel school file]] to keep it all",
         ],
         "watch": [
             "Rooms are filled in the order of the table: put the rooms you prefer first.",

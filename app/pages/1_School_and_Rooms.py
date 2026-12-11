@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from pages._model import parse_numbers
-from pages._school import PROFILES, ROOM_COLUMNS, from_file, to_file
+from pages._school import PROFILES, ROOM_COLUMNS, from_excel_file, from_file, to_excel_file, to_file
 from pages._state import edit_table, exam, file_stem, load_example, renew, replace_school, rooms, school, wkey
 from pages._theme import hero_header, inject_theme
 
@@ -14,14 +14,19 @@ with st.container(border=True):
     st.markdown("##### Already set up? Load your school file")
     load_col, example_col = st.columns([2, 1], vertical_alignment="bottom")
     with load_col:
-        upload = st.file_uploader("School file (.json)", type=["json"], key="school_file_upload")
+        upload = st.file_uploader(
+            "School file (.json or .xlsx)", type=["json", "xlsx"], key="school_file_upload",
+            help="Excel uploads must be SeatWise workbooks. Download one below to get the supported format.",
+        )
         if upload is not None and st.session_state.get("loaded_school_file") != upload.file_id:
             try:
-                replace_school(*from_file(upload.getvalue()))
+                read_school_file = from_excel_file if upload.name.lower().endswith(".xlsx") else from_file
+                replace_school(*read_school_file(upload.getvalue()))
                 st.session_state.loaded_school_file = upload.file_id
                 st.rerun()
             except ValueError as e:
                 st.error(str(e))
+        st.caption("Excel files must use the SeatWise workbook format; use the download below to create one.")
     with example_col:
         if st.button("Try an example school", icon=":material/school:", width="stretch"):
             load_example()
@@ -114,6 +119,16 @@ with st.container(border=True):
 with st.container(border=True):
     st.subheader("Save your school file")
     st.caption("Keeps rooms, classes, teachers and the exam timetable for next time. Nothing is stored online.")
-    file_name = f"{file_stem()}_SeatWise.json"
-    st.download_button("Download school file", data=to_file(s, exam()), file_name=file_name,
-                       mime="application/json", icon=":material/download:")
+    json_col, excel_col = st.columns(2)
+    file_stem_name = file_stem()
+    json_col.download_button(
+        "Download JSON school file", data=to_file(s, exam()),
+        file_name=f"{file_stem_name}_SeatWise.json", mime="application/json",
+        icon=":material/download:",
+    )
+    excel_col.download_button(
+        "Download Excel school file", data=to_excel_file(s, exam()),
+        file_name=f"{file_stem_name}_SeatWise.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        icon=":material/download:",
+    )

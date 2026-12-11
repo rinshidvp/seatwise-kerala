@@ -7,7 +7,9 @@ students leaves the teacher's computer except what they choose to print.
 Pure functions only; Streamlit pages keep the dicts below in session state.
 """
 import datetime as dt
+import io
 import json
+from zipfile import BadZipFile
 
 import pandas as pd
 
@@ -294,6 +296,51 @@ def to_file(school: dict, exam: dict | None = None) -> bytes:
     return json.dumps(data, indent=1, ensure_ascii=False, default=str).encode("utf-8")
 
 
+def to_excel_file(school: dict, exam: dict | None = None) -> bytes:
+    """Writes the same school setup as an editable, multi-sheet Excel workbook."""
+    data = json.loads(to_file(school, exam))
+    settings = [
+        {"Setting": "app", "Value": data["app"]},
+        {"Setting": "version", "Value": data["version"]},
+        {"Setting": "name", "Value": data["name"]},
+        {"Setting": "profile", "Value": data["profile"]},
+        {"Setting": "per_bench", "Value": data["per_bench"]},
+        {"Setting": "separate_room", "Value": data["separate_room"]},
+        {"Setting": "exam_name", "Value": (data.get("exam") or {}).get("name", "")},
+        {"Setting": "exam_current", "Value": (data.get("exam") or {}).get("current", "")},
+        {"Setting": "exam_mix", "Value": (data.get("exam") or {}).get("mix", True)},
+    ]
+    admissions = [
+        {"Class": label, "Admission number": admission_id}
+        for label, ids in data["admission_ids"].items()
+        for admission_id in ids
+    ]
+    exam_rows = []
+    if data.get("exam"):
+        for session in data["exam"]["sessions"]:
+            rows = session["table"] or [{}]
+            for row in rows:
+                exam_rows.append({
+                    "Date": session["date"], "Session": session["session"],
+                    "Class": row.get("Class", ""), "Writes today": row.get("Writes today", ""),
+                    "Paper": row.get("Paper", ""), "Other papers": row.get("Other papers", ""),
+                })
+
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        pd.DataFrame(settings).to_excel(writer, sheet_name="SeatWise", index=False)
+        pd.DataFrame(data["rooms"], columns=ROOM_COLUMNS).to_excel(writer, sheet_name="Rooms", index=False)
+        pd.DataFrame(data["classes"], columns=CLASS_COLUMNS).to_excel(writer, sheet_name="Classes", index=False)
+        pd.DataFrame({"Teacher": data["teachers"]}, columns=["Teacher"]).to_excel(
+            writer, sheet_name="Teachers", index=False)
+        pd.DataFrame(admissions, columns=["Class", "Admission number"]).to_excel(
+            writer, sheet_name="Admission IDs", index=False)
+        pd.DataFrame(exam_rows, columns=[
+            "Date", "Session", "Class", "Writes today", "Paper", "Other papers",
+        ]).to_excel(writer, sheet_name="Exam Sessions", index=False)
+    return output.getvalue()
+
+
 def from_file(raw: bytes) -> tuple[dict, dict | None]:
     """Reads a school file -> (school, exam timetable or None).
     Raises ValueError with a readable message if it isn't one."""
@@ -314,6 +361,100 @@ def from_file(raw: bytes) -> tuple[dict, dict | None]:
     school["separate_room"] = str(data.get("separate_room", "") or "")
     exam = exam_from_data(data["exam"]) if isinstance(data.get("exam"), dict) else None
     return school, exam
+
+
+def from_excel_file(raw: bytes) -> tuple[dict, dict | None]:
+    """Reads a SeatWise Excel workbook -> (school, exam timetable or None)."""
+    try:
+        sheets = pd.read_excel(io.BytesIO(raw), sheet_name=None, engine="openpyxl", dtype=str)
+    except (BadZipFile, OSError, ValueError) as e:
+        raise ValueError("This is not a valid SeatWise Excel school file (.xlsx).") from e
+
+    required_sheets = {"SeatWise", "Rooms", "Classes", "Teachers", "Admission IDs", "Exam Sessions"}
+    if not required_sheets.issubset(sheets):
+        raise ValueError("This is not a SeatWise Excel school file. Download one from Step 01.")
+
+    def table(sheet_name: str, columns: list[str]) -> pd.DataFrame:
+        frame = sheets[sheet_name]
+        if not set(columns).issubset(frame.columns):
+            raise ValueError(f"The {sheet_name} sheet is missing required columns.")
+        return frame[columns].fillna("")
+
+    settings_table = table("SeatWise", ["Setting", "Value"])
+    settings = dict(zip(settings_table["Setting"], settings_table["Value"]))
+    if settings.get("app") != "SeatWise Kerala":
+        raise ValueError("This is not a SeatWise Excel school file. Download one from Step 01.")
+
+    admission_ids: dict[str, list[str]] = {}
+    for _, row in table("Admission IDs", ["Class", "Admission number"]).iterrows():
+        label, admission_id = _text(row["Class"]).strip(), _excel_id(row["Admission number"])
+        if label and admission_id:
+            admission_ids.setdefault(label, []).append(admission_id)
+
+    grouped_sessions: dict[tuple[str, str], list[dict]] = {}
+    for _, row in table(
+        "Exam Sessions", ["Date", "Session", "Class", "Writes today", "Paper", "Other papers"],
+    ).iterrows():
+        if not _text(row["Date"]).strip():
+            continue
+        try:
+            date = pd.to_datetime(row["Date"], errors="raise").date().isoformat()
+        except (TypeError, ValueError) as e:
+            raise ValueError("The Exam Sessions sheet contains an invalid date.") from e
+        half = "AN" if _text(row["Session"]).strip().upper() == "AN" else "FN"
+        session_rows = grouped_sessions.setdefault((date, half), [])
+        label = _text(row["Class"]).strip()
+        if label:
+            session_rows.append({
+                "Class": label,
+                "Writes today": row["Writes today"],
+                "Paper": _text(row["Paper"]),
+                "Other papers": _text(row["Other papers"]),
+            })
+
+    exam = None
+    if grouped_sessions:
+        exam = {
+            "name": _text(settings.get("exam_name")),
+            "current": _text(settings.get("exam_current")),
+            "mix": _excel_bool(settings.get("exam_mix", True)),
+            "sessions": [
+                {"date": date, "session": half, "table": rows}
+                for (date, half), rows in grouped_sessions.items()
+            ],
+        }
+
+    data = {
+        "app": settings.get("app"),
+        "version": settings.get("version", FILE_VERSION),
+        "name": _text(settings.get("name")),
+        "profile": _text(settings.get("profile")),
+        "per_bench": settings.get("per_bench"),
+        "separate_room": _text(settings.get("separate_room")),
+        "rooms": table("Rooms", ROOM_COLUMNS).to_dict("records"),
+        "classes": table("Classes", CLASS_COLUMNS).to_dict("records"),
+        "teachers": [
+            _text(value).strip()
+            for value in table("Teachers", ["Teacher"])["Teacher"]
+            if _text(value).strip()
+        ],
+        "admission_ids": admission_ids,
+    }
+    if exam:
+        data["exam"] = exam
+    return from_file(json.dumps(data, ensure_ascii=False, default=str).encode("utf-8"))
+
+
+def _excel_id(value) -> str:
+    if isinstance(value, (int, float)) and float(value).is_integer():
+        return str(int(value))
+    return _text(value).strip()
+
+
+def _excel_bool(value) -> bool:
+    if isinstance(value, bool):
+        return value
+    return _text(value).strip().lower() in ("true", "1", "yes")
 
 
 def ids_from_upload(text: str) -> list[str]:

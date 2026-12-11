@@ -32,6 +32,16 @@ def test_page_starts_without_errors_on_an_empty_school(page):
     assert not at.exception
 
 
+def test_school_page_supports_json_and_excel_school_files():
+    at = app()
+    at.switch_page("pages/1_School_and_Rooms.py").run()
+    assert not at.exception
+    assert any(upload.label == "School file (.json or .xlsx)" for upload in at.get("file_uploader"))
+    download_labels = {button.label for button in at.get("download_button")}
+    assert "Download JSON school file" in download_labels
+    assert "Download Excel school file" in download_labels
+
+
 def load_example(at: AppTest) -> AppTest:
     at.switch_page("pages/1_School_and_Rooms.py").run()
     next(b for b in at.button if b.label == "Try an example school").click().run()
