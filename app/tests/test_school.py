@@ -1,6 +1,9 @@
 """Turning what a teacher types into rooms, classes and papers - and back into a school file."""
+from io import BytesIO
+
 import pandas as pd
 import pytest
+from openpyxl import load_workbook
 
 from pages._engine import allocate, check_plan
 from pages._model import compress_ids, parse_numbers, parse_other_papers, roll_ids
@@ -132,6 +135,31 @@ def test_excel_school_file_round_trip_includes_all_setup_and_timetable():
         session["id"] for session in timetable["sessions"]
     ]
     assert exam["sessions"][0]["table"].equals(timetable["sessions"][0]["table"])
+
+
+@pytest.mark.parametrize("session_label", ["PM", None])
+def test_excel_school_file_rejects_invalid_or_missing_session_labels(session_label):
+    workbook = load_workbook(BytesIO(to_excel_file(example_school(), example_timetable())))
+    workbook["Exam Sessions"]["B2"] = session_label
+    output = BytesIO()
+    workbook.save(output)
+
+    with pytest.raises(ValueError, match="needs FN or AN.*row 2"):
+        from_excel_file(output.getvalue())
+
+
+def test_excel_school_file_accepts_trimmed_lowercase_session_labels():
+    timetable = example_timetable()
+    workbook = load_workbook(BytesIO(to_excel_file(example_school(), timetable)))
+    for cell in workbook["Exam Sessions"]["B"][1:]:
+        cell.value = f" {cell.value.lower()} "
+    output = BytesIO()
+    workbook.save(output)
+
+    _, exam = from_excel_file(output.getvalue())
+    assert [session["id"] for session in exam["sessions"]] == [
+        session["id"] for session in timetable["sessions"]
+    ]
 
 
 def test_excel_school_file_rejects_non_workbooks():

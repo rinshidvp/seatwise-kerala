@@ -14,10 +14,12 @@ import streamlit as st
 
 from pages._duty import SessionRooms, assign_duties, duty_frame
 from pages._engine import SeatingPlan, allocate_school
+from pages._model import Paper
 from pages._outputs import Heading
 from pages._school import (
     PROFILES,
     build_papers,
+    detect_admission_clashes,
     empty_school,
     exam_table_for,
     example_school,
@@ -155,6 +157,10 @@ def papers(sid: str | None = None):
     return build_papers(sc, exam_table(sid))
 
 
+def admission_clashes(paper_list: list[Paper]) -> list[str]:
+    return detect_admission_clashes(paper_list, school().get("admission_ids", {}))
+
+
 def heading(sid: str | None = None) -> Heading:
     s = session_by_id(sid)
     return Heading(school=school()["name"], exam=exam().get("name", ""),
@@ -182,6 +188,9 @@ def seat(sid: str | None = None) -> SeatingPlan:
     """The seating for a session, without storing it (also used for dry runs)."""
     r, _ = rooms()
     p, _ = papers(sid)
+    clashes = admission_clashes(p)
+    if clashes:
+        raise ValueError("Resolve exam clashes before generating seating: " + " ".join(clashes))
     per, mix, separate = _settings()
     return allocate_school(r, p, per_bench=per, mix_front_back=mix, separate_room=separate)
 
@@ -198,13 +207,16 @@ def generate(sid: str | None = None) -> SeatingPlan:
 
 def plan(sid: str | None = None) -> SeatingPlan | None:
     stored = st.session_state.get("plans", {}).get(sid or current_session()["id"])
-    return stored[0] if stored else None
+    # Do not surface or print a saved plan while its session has an admission clash.
+    return stored[0] if stored and not admission_clashes(papers(sid)[0]) else None
 
 
 def plan_is_stale(sid: str | None = None) -> bool:
     sid = sid or current_session()["id"]
     stored = st.session_state.get("plans", {}).get(sid)
-    return stored is not None and stored[1] != inputs_signature(sid)
+    return stored is not None and (
+        bool(admission_clashes(papers(sid)[0])) or stored[1] != inputs_signature(sid)
+    )
 
 
 # ---------- Invigilation duties for the whole exam ----------
@@ -215,7 +227,7 @@ def exam_duties() -> tuple[list[SessionRooms], dict, pd.DataFrame]:
     used = []
     for s in sessions():
         p, problems = papers(s["id"])
-        if not p or problems:
+        if not p or problems or admission_clashes(p):
             continue
         current = plan(s["id"])
         result = current if current is not None and not plan_is_stale(s["id"]) else seat(s["id"])

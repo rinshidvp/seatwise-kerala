@@ -4,7 +4,9 @@ import streamlit.components.v1 as components
 
 from pages._engine import SeatingPlan, check_plan
 from pages._outputs import paper_count_frame, room_charts_html
-from pages._state import generate, heading, papers, plan, plan_is_stale, rooms, school, session_picker
+from pages._state import (
+    admission_clashes, generate, heading, papers, plan, plan_is_stale, rooms, school, session_picker,
+)
 from pages._theme import hero_header, inject_theme, stats_row
 
 inject_theme()
@@ -13,7 +15,13 @@ hero_header("Seating", "Generate the seating for a session, check the rules, loo
 session = session_picker()
 paper_list, problems = papers()
 room_list, _ = rooms()
-ready = bool(paper_list) and bool(room_list) and not problems
+clashes = admission_clashes(paper_list)
+ready = bool(paper_list) and bool(room_list) and not problems and not clashes
+if clashes:
+    st.error("Resolve the exam clashes before generating seating. Check the admission IDs in Step 02 "
+             "and paper assignments in Step 03.")
+    for clash in clashes:
+        st.error(clash)
 if not room_list:
     st.info("Add exam rooms in Step 01 first.")
 elif not paper_list or problems:

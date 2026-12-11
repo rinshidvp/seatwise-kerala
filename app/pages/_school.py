@@ -283,14 +283,17 @@ def detect_admission_clashes(papers: list[Paper], admission_ids: dict) -> list[s
     """Find students assigned to multiple papers in the same exam session."""
 
     assignments = {}
+    class_admission_ids = {
+        label: {str(i).strip().upper() for i in ids}
+        for label, ids in admission_ids.items()
+    }
 
     for paper in papers:
         for student in paper.students:
-            class_ids = admission_ids.get(student.class_label, [])
             sid = str(student.sid).strip().upper()
 
             # Ignore ordinary roll numbers.
-            if sid not in {str(i).strip().upper() for i in class_ids}:
+            if sid not in class_admission_ids.get(student.class_label, ()):
                 continue
 
             assignments.setdefault(sid, {}).setdefault(paper.key, set()).add(
@@ -427,7 +430,7 @@ def from_excel_file(raw: bytes) -> tuple[dict, dict | None]:
             admission_ids.setdefault(label, []).append(admission_id)
 
     grouped_sessions: dict[tuple[str, str], list[dict]] = {}
-    for _, row in table(
+    for row_index, row in table(
         "Exam Sessions", ["Date", "Session", "Class", "Writes today", "Paper", "Other papers"],
     ).iterrows():
         if not _text(row["Date"]).strip():
@@ -436,7 +439,11 @@ def from_excel_file(raw: bytes) -> tuple[dict, dict | None]:
             date = pd.to_datetime(row["Date"], errors="raise").date().isoformat()
         except (TypeError, ValueError) as e:
             raise ValueError("The Exam Sessions sheet contains an invalid date.") from e
-        half = "AN" if _text(row["Session"]).strip().upper() == "AN" else "FN"
+        half = _text(row["Session"]).strip().upper()
+        if half not in {"FN", "AN"}:
+            raise ValueError(
+                f"The Exam Sessions sheet needs FN or AN in the Session column at row {row_index + 2}."
+            )
         session_rows = grouped_sessions.setdefault((date, half), [])
         label = _text(row["Class"]).strip()
         if label:
