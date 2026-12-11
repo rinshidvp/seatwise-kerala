@@ -43,12 +43,14 @@ without typing anything: **Home → "or try it with an example school"**.
 
 | Step | Page | What it does |
 |---|---|---|
-| 01 | School & Rooms | School name, type, students per bench, rooms, separate room, teachers. Save/load a **school file** (JSON) - rooms, classes, teachers and the timetable - so this is done once. |
+| 01 | School & Rooms | School name, type, students per bench, rooms, separate room, teachers. Save/load a **school file** (JSON or Excel) - rooms, classes, teachers and the timetable - so this is done once. |
 | 02 | Classes | Divisions and strength (roll numbers 1…strength), roll numbers not writing, students for the separate room; optional admission numbers per division (paste or upload a class list). |
 | 03 | Exam Timetable | Exam name; every session (date, FN/AN) with each division's paper and "other papers"; rooms needed for each session. |
 | 04 | Seating | Pick the session; one click to seat everyone; rule check; every room previewed. Each session keeps its own seating. |
 | 05 | Print | Room charts, notice board, door sheets, room sheets (papers + attendance), question paper count, offline "Find my seat" page, duty chart for the whole exam, Excel workbook. |
 | 06 | After the Exam | Per session: absentees room by room, incident (malpractice) log → absentee statement (HTML / Excel). |
+
+Step 01 can save or load JSON school files and SeatWise Excel workbooks (`.xlsx`). Use **Download Excel school file** to create a compatible workbook; its Rooms, Classes, Teachers, Admission IDs and Exam Sessions sheets can be edited before uploading it again.
 
 Plus **Home** and an 11-slide **How it works** guide (Back / Next, arrow keys);
 every step links to its own slide.

@@ -7,6 +7,7 @@ from pages._engine import extra_rooms_needed, natural_key
 from pages._school import session_label
 from pages._state import (
     add_session,
+    admission_clashes,
     classes,
     current_session,
     delete_session,
@@ -49,12 +50,14 @@ with st.container(border=True):
     overview = []
     for sess in sessions():
         p, problems = papers(sess["id"])
-        dry = seat(sess["id"]) if p and not problems and room_list else None     # a dry run of the seating
+        has_clash = bool(admission_clashes(p))
+        dry = seat(sess["id"]) if p and not problems and room_list and not has_clash else None
         overview.append({
             "Session": session_label(sess),
             "Papers": ", ".join(sorted({q.key for q in p}, key=natural_key)) or "-",
             "Students": sum(q.count for q in p),
-            "Rooms needed": "" if dry is None else ("not enough" if dry.unseated else str(len(dry.rooms))),
+            "Rooms needed": ("Resolve admission clash" if has_clash else
+                             "" if dry is None else ("not enough" if dry.unseated else str(len(dry.rooms)))),
         })
     st.dataframe(pd.DataFrame(overview), hide_index=True, width="stretch")
     with st.expander("Add a session", icon=":material/add:"):
@@ -116,14 +119,23 @@ with st.container(border=True):
                                                         help="Subject: roll numbers - e.g. Hindi: 30-36; Arabic: 37, 38"),
         },
     )
+
     paper_list, problems = papers()
+
     for p in problems:
         st.warning(p)
+
+    clashes = admission_clashes(paper_list)
+
+    for clash in clashes:
+        st.error(f"🚨 EXAM CLASH DETECTED\n\n{clash}", icon="🚨")
+
     if paper_list:
         summary = pd.DataFrame(
             [{"Paper": p.key, "Divisions": ", ".join(dict.fromkeys(st_.class_label for st_ in p.students)),
               "Students": p.count} for p in sorted(paper_list, key=lambda p: natural_key(p.key))])
         st.dataframe(summary, hide_index=True, width="stretch")
+
 
 with st.container(border=True):
     st.subheader("4. Seating rule")
@@ -134,6 +146,8 @@ with st.container(border=True):
     students = sum(p.count for p in paper_list)
     if not room_list:
         st.warning("Add exam rooms in Step 01.")
+    elif clashes:
+        st.info("Resolve this session’s admission clashes before checking room capacity.")
     elif students:
         seats = sum(r.seats(per) for r in room_list)
         extra = extra_rooms_needed(room_list, paper_list, per, e["mix"], s.get("separate_room", ""))

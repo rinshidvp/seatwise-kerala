@@ -32,6 +32,16 @@ def test_page_starts_without_errors_on_an_empty_school(page):
     assert not at.exception
 
 
+def test_school_page_supports_json_and_excel_school_files():
+    at = app()
+    at.switch_page("pages/1_School_and_Rooms.py").run()
+    assert not at.exception
+    assert any(upload.label == "School file (.json or .xlsx)" for upload in at.get("file_uploader"))
+    download_labels = {button.label for button in at.get("download_button")}
+    assert "Download JSON school file" in download_labels
+    assert "Download Excel school file" in download_labels
+
+
 def load_example(at: AppTest) -> AppTest:
     at.switch_page("pages/1_School_and_Rooms.py").run()
     next(b for b in at.button if b.label == "Try an example school").click().run()
@@ -97,6 +107,47 @@ def test_each_session_keeps_its_own_seating():
     assert second != first and set(at.session_state["plans"]) == {first, second}
     assert current_plan(at).seated == 115 + 120            # Std 8 and Std 10 only
     assert at.session_state["plans"][first][0].seated == 350
+
+
+def test_admission_clash_blocks_only_the_affected_session():
+    at = load_example(app())
+    at.switch_page("pages/4_Seating.py").run()
+    next(b for b in at.button if b.label == "Generate seating").click().run()
+    first = at.session_state["exam"]["current"]
+    assert current_plan(at) is not None
+
+    # Std 8 and Std 9 both write in the first session, but not in Tue AN.
+    at.session_state["school"]["admission_ids"] = {"8B": ["7001"], "9A": ["7001"]}
+    at.switch_page("pages/3_Exam_Timetable.py").run()
+    assert not at.exception
+    assert any("Admission number 7001" in err.value for err in at.error)
+    assert "Resolve admission clash" in at.dataframe[0].value["Rooms needed"].tolist()
+
+    at.switch_page("pages/4_Seating.py").run()
+    assert not at.exception
+    assert next(b for b in at.button if b.label == "Generate seating").disabled
+    assert any("Admission number 7001" in err.value for err in at.error)
+    assert not at.dataframe  # the previously generated room charts are not shown
+
+    at.switch_page("pages/5_Print.py").run()
+    assert not at.exception
+    assert not at.get("download_button")
+
+    at.switch_page("pages/4_Seating.py").run()
+    next(sb for sb in at.selectbox if sb.label == "Session").select_index(3).run()
+    assert not at.exception
+    button = next(b for b in at.button if b.label == "Generate seating")
+    assert not button.disabled
+    button.click().run()
+    assert not at.exception
+    assert at.session_state["exam"]["current"] != first
+    assert current_plan(at).seated > 0
+
+    at.switch_page("pages/5_Print.py").run()
+    assert not at.exception
+    chart = next(d.value for d in at.dataframe if "Teacher" in d.value.columns)
+    assert "Mon 12-10 · FN" not in chart.columns
+    assert "Tue 13-10 · AN" in chart.columns
 
 
 def test_adding_a_session_copies_papers():
