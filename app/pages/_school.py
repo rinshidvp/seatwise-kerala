@@ -278,6 +278,41 @@ def build_papers(classes: list[SchoolClass], exam: pd.DataFrame) -> tuple[list[P
     return list(papers.values()), problems
 
 
+
+def detect_admission_clashes(papers: list[Paper], admission_ids: dict) -> list[str]:
+    """Find students assigned to multiple papers in the same exam session."""
+
+    assignments = {}
+
+    for paper in papers:
+        for student in paper.students:
+            class_ids = admission_ids.get(student.class_label, [])
+            sid = str(student.sid).strip().upper()
+
+            # Ignore ordinary roll numbers.
+            if sid not in {str(i).strip().upper() for i in class_ids}:
+                continue
+
+            assignments.setdefault(sid, {}).setdefault(paper.key, set()).add(
+                student.class_label
+            )
+
+    problems = []
+
+    for sid, papers_for_student in assignments.items():
+        if len(papers_for_student) > 1:
+            details = "; ".join(
+                f"{paper} ({', '.join(sorted(classes))})"
+                for paper, classes in sorted(papers_for_student.items())
+            )
+
+            problems.append(
+                f"Admission number {sid} is assigned to multiple papers: {details}."
+            )
+
+    return problems
+
+
 # ---------- School file ----------
 
 def to_file(school: dict, exam: dict | None = None) -> bytes:
